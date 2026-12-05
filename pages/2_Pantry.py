@@ -69,7 +69,7 @@ st.markdown("""
         font-weight: 800;
         font-size: 2.8rem;
         letter-spacing: -1.2px;
-        margin-bottom: 0.4px;
+        margin-bottom: 0.4rem;
         filter: drop-shadow(0 0 25px rgba(0, 255, 135, 0.3));
     }
 
@@ -79,6 +79,22 @@ st.markdown("""
         font-weight: 400;
         margin: 0;
     }
+
+    /* Live Impact Ticker Bar */
+    .impact-ticker {
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        background: linear-gradient(90deg, rgba(0, 255, 135, 0.08), rgba(46, 125, 50, 0.12));
+        border: 1px solid rgba(0, 255, 135, 0.22);
+        border-radius: 16px;
+        padding: 1.1rem;
+        margin-bottom: 2rem;
+        backdrop-filter: blur(12px);
+        text-align: center;
+    }
+    .impact-item { color: #A8E6CF; font-size: 0.95rem; font-weight: 600; }
+    .impact-highlight { color: #00FF87; font-weight: 800; }
 
     /* Stat Cards */
     .stat-card {
@@ -138,7 +154,7 @@ st.markdown("""
         text-shadow: 0 0 10px rgba(0, 255, 135, 0.25);
     }
 
-    /* Global Input Overrides (Inputs, Selectboxes, Textboxes) */
+    /* Global Input Overrides */
     .stTextInput input, .stSelectbox > div > div, .stNumberInput input, .stDateInput input {
         background-color: #0A0F0D !important;
         border: 1px solid rgba(255, 255, 255, 0.1) !important;
@@ -151,7 +167,7 @@ st.markdown("""
         box-shadow: 0 0 0 3px rgba(0, 255, 135, 0.2) !important;
     }
 
-    /* Unified Primary & Secondary Buttons */
+    /* Buttons */
     div.stButton > button, div[data-testid="stForm"] button[kind="primary"] {
         background: linear-gradient(135deg, #00FF87 0%, #1B5E20 100%) !important;
         color: #060A08 !important;
@@ -170,7 +186,7 @@ st.markdown("""
         box-shadow: 0 8px 25px rgba(0, 255, 135, 0.5) !important;
     }
 
-    /* Danger / Reset Button Styling override */
+    /* Danger / Reset Button */
     button[kind="secondary"] {
         background: linear-gradient(135deg, rgba(255, 75, 75, 0.15) 0%, rgba(100, 20, 20, 0.5) 100%) !important;
         color: #FF8A8A !important;
@@ -183,7 +199,6 @@ st.markdown("""
         border-color: #FF5252 !important;
     }
 
-    /* Dataframe Table Theming */
     div[data-testid="stDataFrame"] {
         background: rgba(16, 23, 19, 0.6);
         border: 1px solid rgba(0, 255, 135, 0.15);
@@ -192,7 +207,6 @@ st.markdown("""
         backdrop-filter: blur(10px);
     }
 
-    /* Expander Theming */
     .streamlit-expanderHeader {
         background: rgba(18, 26, 22, 0.7) !important;
         border: 1px solid rgba(0, 255, 135, 0.2) !important;
@@ -201,7 +215,6 @@ st.markdown("""
         font-weight: 600 !important;
     }
 
-    /* Tip Cards */
     .tip-card {
         background: linear-gradient(145deg, rgba(20, 28, 24, 0.7) 0%, rgba(14, 20, 17, 0.8) 100%);
         border: 1px solid rgba(255, 255, 255, 0.08);
@@ -228,13 +241,25 @@ else:
     existing_df = pd.DataFrame(columns=["Product", "Category", "Purchase Date", "Expiry Date", "Quantity"])
 
 # ---------------------------------------------------------
-# Header Section
+# Header Section & Live Waste Impact Ticker
 # ---------------------------------------------------------
 st.markdown("""
     <div class="hero-container">
         <h1 class="page-title">📦 Pantry Inventory Hub</h1>
         <p class="page-subtitle">Track, monitor, and optimize your kitchen inventory with glowing real-time shelf life analytics.</p>
     </div>
+""", unsafe_allow_html=True)
+
+fresh_count = len(existing_df) if not existing_df.empty else 0
+est_co2 = round(fresh_count * 2.4, 1)
+est_money = round(fresh_count * 3.80, 2)
+
+st.markdown(f"""
+<div class="impact-ticker">
+    <div class="impact-item">🌍 CO₂ Prevented: <span class="impact-highlight">~{est_co2} kg</span></div>
+    <div class="impact-item">💰 Est. Value Preserved: <span class="impact-highlight">${est_money}</span></div>
+    <div class="impact-item">♻️ Active Ledger Health: <span class="impact-highlight">Optimal</span></div>
+</div>
 """, unsafe_allow_html=True)
 
 # ---------------------------------------------------------
@@ -337,17 +362,28 @@ if submitted:
 st.divider()
 
 # ---------------------------------------------------------
-# Inventory List Section
+# Inventory List Section with Quick Search & Category Filter
 # ---------------------------------------------------------
 st.markdown('<div class="section-header">📋 Current Pantry Stock Ledger</div>', unsafe_allow_html=True)
 st.caption("Active overview of your food items and remaining shelf life.")
 st.write("")
 
 if not existing_df.empty:
-    display_df = existing_df.copy()
-    
+    search_col, cat_col = st.columns([2, 1])
+    with search_col:
+        search_query = st.text_input("🔍 Search Inventory", placeholder="Search by product name...", label_visibility="collapsed")
+    with cat_col:
+        cat_options = ["All Categories"] + list(existing_df["Category"].unique())
+        selected_cat = st.selectbox("Filter Category", cat_options, label_visibility="collapsed")
+
+    filtered_df = existing_df.copy()
+    if search_query:
+        filtered_df = filtered_df[filtered_df["Product"].str.contains(search_query, case=False, na=False)]
+    if selected_cat != "All Categories":
+        filtered_df = filtered_df[filtered_df["Category"] == selected_cat]
+
     today = date.today()
-    display_df['Days Left'] = pd.to_datetime(display_df['Expiry Date']).dt.date.apply(lambda d: (d - today).days)
+    filtered_df['Days Left'] = pd.to_datetime(filtered_df['Expiry Date']).dt.date.apply(lambda d: (d - today).days)
     
     def calculate_status(days):
         if days < 0:
@@ -356,10 +392,10 @@ if not existing_df.empty:
             return "🟡 Expiring Soon"
         return "🟢 Fresh"
 
-    display_df['Status'] = display_df['Days Left'].apply(calculate_status)
+    filtered_df['Status'] = filtered_df['Days Left'].apply(calculate_status)
 
     st.dataframe(
-        display_df,
+        filtered_df,
         column_config={
             "Product": st.column_config.TextColumn("Product Name"),
             "Category": st.column_config.TextColumn("Category"),
@@ -409,7 +445,7 @@ if send_notif:
                 "expiry_date": str(row["Expiry Date"])
             })
 
-        success, message = check_and_sent_notifications(
+        success, message = check_and_send_notifications(
             pantry_items=pantry_items,
             user_email=user_email
         )
