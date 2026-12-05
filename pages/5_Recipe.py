@@ -21,7 +21,7 @@ st.markdown("""
     /* Dark Cyber-Eco Theme Core */
     .stApp {
         background-color: #080C0A;
-        background-image: radial-gradient(circle at 50% -20%, rgba(0, 255, 135, 0.1), transparent 75%);
+        background-image: radial-gradient(circle at 50% -20%, rgba(0, 255, 135, 0.12), transparent 75%);
     }
 
     /* Page Hero Header */
@@ -55,10 +55,11 @@ st.markdown("""
         -webkit-backdrop-filter: blur(14px);
         border: 1px solid rgba(0, 255, 135, 0.18);
         border-radius: 20px;
-        padding: 1.5rem;
+        padding: 1.6rem;
         margin-bottom: 1.2rem;
         transition: all 0.35s ease;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        height: 100%;
     }
 
     .recipe-card:hover {
@@ -133,21 +134,23 @@ st.markdown("""
 
     /* Summary Metric Strip */
     .metric-strip {
-        background: rgba(18, 25, 21, 0.6);
+        background: rgba(18, 25, 21, 0.7);
         border: 1px solid rgba(0, 255, 135, 0.2);
         border-radius: 20px;
-        padding: 1.2rem;
-        margin-bottom: 1.5rem;
+        padding: 1.4rem;
+        margin-bottom: 1.8rem;
         display: flex;
         justify-content: space-around;
         text-align: center;
         backdrop-filter: blur(12px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
     }
 
     .metric-item-val {
         color: #00FF87;
-        font-size: 1.8rem;
+        font-size: 1.9rem;
         font-weight: 900;
+        text-shadow: 0 0 12px rgba(0, 255, 135, 0.3);
     }
 
     .metric-item-lbl {
@@ -155,24 +158,26 @@ st.markdown("""
         font-size: 0.8rem;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
+        letter-spacing: 0.8px;
+        margin-top: 0.3rem;
     }
 
     /* Missing Ingredients Shopping Quick-Card */
     .shopping-card {
-        background: rgba(26, 35, 30, 0.8);
+        background: rgba(26, 35, 30, 0.85);
         border: 1px solid rgba(0, 255, 135, 0.25);
-        border-radius: 16px;
-        padding: 1.25rem;
-        margin-top: 1.5rem;
-        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 1.5rem;
+        margin-top: 2rem;
+        backdrop-filter: blur(12px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.4);
     }
 
     .shopping-title {
         color: #00FF87;
-        font-size: 1.05rem;
+        font-size: 1.1rem;
         font-weight: 800;
-        margin-bottom: 0.6rem;
+        margin-bottom: 0.8rem;
     }
 
     .shopping-chip {
@@ -180,12 +185,12 @@ st.markdown("""
         background: rgba(255, 183, 77, 0.12);
         color: #FFB74D;
         border: 1px solid rgba(255, 183, 77, 0.3);
-        padding: 4px 12px;
-        border-radius: 14px;
-        font-size: 0.82rem;
+        padding: 6px 14px;
+        border-radius: 16px;
+        font-size: 0.85rem;
         font-weight: 600;
-        margin-right: 6px;
-        margin-bottom: 6px;
+        margin-right: 8px;
+        margin-bottom: 8px;
     }
     </style>
 """, unsafe_allow_html=True)
@@ -296,7 +301,6 @@ for r in RECIPE_DATABASE:
             "missing_ingredients": missing_list
         })
 
-# Sort recipes by highest percentage match, then by most matching ingredients
 matched_recipes.sort(
     key=lambda x: (x["percentage"], x["matches"]),
     reverse=True
@@ -342,8 +346,8 @@ if matched_recipes:
 
     st.markdown("<br>", unsafe_allow_html=True)
 
-    # Render Recipe Cards Grid
-    col1, col2 = st.columns(2)
+    # Render Recipe Cards in 2 Columns
+    col1, col2 = st.columns(2, gap="medium")
     
     for idx, item in enumerate(display_recipes):
         r = item["recipe"]
@@ -370,23 +374,28 @@ if matched_recipes:
 {matched_tags}
 {missing_tags}
 </div>
-<p style="color:#E0E0E0; font-size:0.92rem; line-height:1.5; margin-top:0.6rem;">
+<p style="color:#E0E0E0; font-size:0.92rem; line-height:1.6; margin-top:0.6rem;">
 {safe_desc}
 </p>
 </div>"""
         
-        if idx % 2 == 0:
-            col1.markdown(card_html, unsafe_allow_html=True)
-        else:
-            col2.markdown(card_html, unsafe_allow_html=True)
+        target_col = col1 if idx % 2 == 0 else col2
+        with target_col:
+            st.markdown(card_html, unsafe_allow_html=True)
+            # Expandable Deep-Dive per Recipe Card for cooking guidance
+            with st.expander(f"👨‍🍳 View Full Instructions for {r['name']}"):
+                st.markdown(f"**Preparation & Cooking Time:** {r['time']}")
+                st.markdown(f"**Method:** {r['desc']}")
+                st.info("💡 **Chef Tip:** Ensure all refrigerated ingredients are brought to room temperature before cooking for optimal flavor.")
+            st.write("")
 
-    # Missing Ingredients Quick-Add Drawer
+    # Missing Ingredients Shopping Quick-Card
     if missing_ingredients_global:
         st.markdown(f"""
             <div class="shopping-card">
                 <div class="shopping-title">🛍️ Quick Shopping List (Ingredients to Unlock More Dishes)</div>
                 <div>
-                    {"".join([f'<span class="shopping-chip">+ {item}</span>' for item in sorted(list(missing_ingredients_global))[:10]])}
+                    {"".join([f'<span class="shopping-chip">+ {item}</span>' for item in sorted(list(missing_ingredients_global))[:12]])}
                 </div>
             </div>
         """, unsafe_allow_html=True)
