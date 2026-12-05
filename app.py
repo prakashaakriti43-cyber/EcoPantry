@@ -19,9 +19,12 @@ logo_b64 = get_image_base64("assets/logo.png")
 # --- Page Config ---
 st.set_page_config(
     page_title="EcoPantry - Home",
-    page_icon="🥗",
-    layout="wide"
+    page_icon="🌿",
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
+
+apply_custom_sidebar_style()
 
 # --- Data Processing for Dynamic Metrics ---
 pantry_path = "data/pantry.csv"
@@ -77,104 +80,288 @@ circumference = 175.9
 stroke_offset = circumference - (eco_score / 100) * circumference
 
 # --- Next-Gen Clean Glassmorphic UI Styling ---
-import streamlit as st
-from style import apply_custom_sidebar_style
-
-# =========================================================
-# PAGE CONFIG
-# =========================================================
-
-st.set_page_config(
-    page_title="EcoPantry - Home",
-    page_icon="🌿",
-    layout="wide",
-    initial_sidebar_state="expanded"
-)
-
-apply_custom_sidebar_style()
-
-# =========================================================
-# CSS STYLING
-# =========================================================
-
 st.markdown("""
-<style>
-.stApp {
-    background: radial-gradient(circle at 50% 0%, rgba(0, 255, 135, 0.07) 0%, rgba(14, 19, 17, 1) 50%), #0E1311;
-}
+    <style>
+    hr {
+        display: none !important;
+    }
 
-.block-container {
-    padding-top: 2.5rem !important;
-    padding-bottom: 4rem !important;
-    max-width: 1050px;
-}
+    /* Ambient Aurora Background */
+    .stApp {
+        background: radial-gradient(circle at 50% 0%, rgba(0, 255, 135, 0.08) 0%, rgba(11, 15, 13, 1) 48%), #0B0F0D;
+    }
 
-.hero-container {
-    background: linear-gradient(135deg, rgba(20, 32, 26, 0.85) 0%, rgba(12, 20, 16, 0.95) 100%);
-    border: 1px solid rgba(0, 255, 135, 0.25);
-    border-radius: 24px;
-    padding: 3rem 2.5rem;
-    text-align: center;
-    margin-bottom: 2.5rem;
-    backdrop-filter: blur(16px);
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
-}
+    .block-container {
+        padding-top: 2rem !important;
+        padding-bottom: 4rem !important;
+        max-width: 1100px;
+    }
 
-.page-title {
-    background: linear-gradient(
-        135deg,
-        #A8E6CF 0%,
-        #00FF87 50%,
-        #2E7D32 100%
-    );
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    font-weight: 800;
-    font-size: 3rem;
-    letter-spacing: -0.5px;
-    margin-bottom: 0.8rem;
-    filter: drop-shadow(0 0 15px rgba(0,255,135,0.3));
-}
+    /* Entrance Keyframes */
+    @keyframes fadeSlideUp {
+        0% { opacity: 0; transform: translateY(18px); }
+        100% { opacity: 1; transform: translateY(0); }
+    }
 
-.page-subtitle {
-    color: #8E9B90;
-    font-size: 1.15rem;
-    max-width: 650px;
-    margin: 0 auto;
-    line-height: 1.6;
-}
+    @keyframes pulseGlow {
+        0%, 100% { box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6), 0 0 25px rgba(0, 255, 135, 0.25); }
+        50% { box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7), 0 0 42px rgba(0, 255, 135, 0.45); }
+    }
 
-.feature-card {
-    background: linear-gradient(145deg, rgba(22, 28, 25, 0.9) 0%, rgba(15, 20, 18, 0.95) 100%);
-    border: 1px solid rgba(0,255,135,0.18);
-    border-radius: 20px;
-    padding: 1.8rem;
-    height: 100%;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
-    backdrop-filter: blur(14px);
-    transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
+    .fade-in-1 { animation: fadeSlideUp 0.6s ease-out forwards; }
+    .fade-in-2 { animation: fadeSlideUp 0.8s ease-out forwards; }
+    .fade-in-3 { animation: fadeSlideUp 1.0s ease-out forwards; }
 
-.feature-card:hover {
-    border-color: rgba(0,255,135,0.45);
-    transform: translateY(-4px);
-    box-shadow: 0 14px 35px rgba(0,255,135,0.12), 0 10px 30px rgba(0,0,0,0.5);
-}
+    /* Sidebar Customization */
+    section[data-testid="stSidebar"] {
+        background-color: #101412 !important;
+        border-right: 1px solid rgba(0, 255, 135, 0.12);
+    }
 
-.card-title {
-    color: #00FF87;
-    font-size: 1.25rem;
-    font-weight: 700;
-    margin-bottom: 0.8rem;
-    text-shadow: 0 0 8px rgba(0,255,135,0.25);
-}
+    div[data-testid="stSidebarNav"] ul {
+        padding-top: 1rem;
+    }
 
-.card-text {
-    color: #C0C0C0;
-    font-size: 0.95rem;
-    line-height: 1.6;
-}
-</style>
+    div[data-testid="stSidebarNav"] li a {
+        border-radius: 12px !important;
+        margin: 4px 10px !important;
+        padding: 10px 16px !important;
+        transition: all 0.3s ease !important;
+        color: #9EAB9C !important;
+        font-weight: 500 !important;
+    }
+
+    div[data-testid="stSidebarNav"] li a:hover {
+        background: rgba(0, 255, 135, 0.08) !important;
+        color: #00FF87 !important;
+        transform: translateX(4px);
+    }
+
+    div[data-testid="stSidebarNav"] li a[aria-selected="true"] {
+        background: linear-gradient(90deg, rgba(0, 255, 135, 0.2) 0%, rgba(0, 255, 135, 0.02) 100%) !important;
+        border-left: 3px solid #00FF87 !important;
+        color: #FFFFFF !important;
+        font-weight: 700 !important;
+    }
+
+    /* Hero Typography */
+    .hero-title {
+        text-align: center;
+        font-size: 3.7rem !important;
+        font-weight: 900;
+        background: linear-gradient(135deg, #E8F5E9 0%, #00FF87 50%, #1B5E20 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        letter-spacing: -1.2px;
+        margin-bottom: 0.3rem;
+        filter: drop-shadow(0 0 28px rgba(0, 255, 135, 0.35));
+    }
+    
+    .hero-subtitle {
+        text-align: center;
+        font-size: 1.15rem !important;
+        font-weight: 400;
+        color: #9AA89D !important;
+        margin-bottom: 1.8rem;
+        letter-spacing: 0.3px;
+    }
+
+    /* Glowing Logo Ring */
+    .logo-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0.5rem 0 2.4rem 0;
+    }
+
+    .logo-wrapper {
+        padding: 8px;
+        border-radius: 28px;
+        background: linear-gradient(135deg, rgba(0, 255, 135, 0.35), rgba(0, 255, 135, 0.05));
+        animation: pulseGlow 4s infinite ease-in-out;
+        transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .logo-wrapper:hover {
+        transform: scale(1.05) rotate(1deg);
+    }
+
+    .logo-wrapper img {
+        max-width: 190px;
+        width: 100%;
+        border-radius: 20px;
+        display: block;
+    }
+
+    /* Metric Dashboard Grid */
+    .stats-banner {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.2rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: linear-gradient(180deg, rgba(24, 32, 28, 0.85) 0%, rgba(16, 21, 18, 0.9) 100%);
+        border: 1px solid rgba(0, 255, 135, 0.16);
+        border-radius: 20px;
+        padding: 1.3rem 1rem;
+        text-align: center;
+        backdrop-filter: blur(16px);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+        transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background: linear-gradient(90deg, transparent, #00FF87, transparent);
+        opacity: 0.8;
+    }
+
+    .stat-card:hover {
+        border-color: rgba(0, 255, 135, 0.5);
+        transform: translateY(-5px);
+        box-shadow: 0 14px 35px rgba(0, 255, 135, 0.18);
+    }
+
+    .stat-number {
+        font-size: 2.3rem;
+        font-weight: 800;
+        color: #00FF87;
+        text-shadow: 0 0 15px rgba(0, 255, 135, 0.35);
+        line-height: 1.1;
+    }
+
+    .stat-label {
+        font-size: 0.8rem;
+        color: #8E9B90;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.9px;
+        margin-top: 0.45rem;
+    }
+
+    /* Alert & Rec Banners */
+    .alert-box {
+        background: linear-gradient(135deg, rgba(255, 75, 75, 0.1) 0%, rgba(25, 15, 15, 0.8) 100%);
+        border: 1px solid rgba(255, 75, 75, 0.35);
+        border-left: 5px solid #FF5252;
+        border-radius: 16px;
+        padding: 1.2rem 1.5rem;
+        margin-bottom: 1.8rem;
+        backdrop-filter: blur(12px);
+        box-shadow: 0 8px 24px rgba(255, 75, 75, 0.1);
+    }
+    
+    .alert-item {
+        color: #FF9E9E;
+        font-size: 0.95rem;
+        margin-bottom: 0.4rem;
+    }
+
+    .rec-box {
+        background: linear-gradient(135deg, rgba(0, 255, 135, 0.08) 0%, rgba(18, 25, 21, 0.85) 100%);
+        border: 1px solid rgba(0, 255, 135, 0.25);
+        border-left: 5px solid #00FF87;
+        border-radius: 16px;
+        padding: 1.3rem 1.6rem;
+        margin-bottom: 2.2rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        backdrop-filter: blur(12px);
+    }
+
+    .section-title {
+        color: #E8F0EA;
+        font-size: 1.35rem;
+        font-weight: 700;
+        margin-top: 1.2rem;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        letter-spacing: 0.2px;
+    }
+
+    /* Action Buttons Styling */
+    div.stButton > button {
+        background: rgba(20, 26, 23, 0.85) !important;
+        border: 1px solid rgba(0, 255, 135, 0.25) !important;
+        color: #00FF87 !important;
+        border-radius: 14px !important;
+        font-weight: 700 !important;
+        font-size: 0.84rem !important;
+        height: 3.4rem !important;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+        width: 100%;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    div.stButton > button:hover {
+        background: linear-gradient(135deg, #00FF87 0%, #1B5E20 100%) !important;
+        color: #060A08 !important;
+        border-color: #00FF87 !important;
+        box-shadow: 0 0 25px rgba(0, 255, 135, 0.5) !important;
+        transform: translateY(-3px);
+    }
+
+    /* Feature Grid with Shimmer Sweep */
+    .grid-container {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.3rem;
+        margin-top: 1rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .feature-card {
+        background: linear-gradient(145deg, rgba(22, 29, 25, 0.8) 0%, rgba(15, 20, 17, 0.9) 100%);
+        border: 1px solid rgba(0, 255, 135, 0.16);
+        border-radius: 20px;
+        padding: 1.7rem;
+        backdrop-filter: blur(14px);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .feature-card::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 60%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(0, 255, 135, 0.08), transparent);
+        transform: skewX(-25deg);
+        transition: left 0.65s ease;
+    }
+
+    .feature-card:hover::after {
+        left: 150%;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-5px);
+        border-color: rgba(0, 255, 135, 0.45);
+        box-shadow: 0 12px 32px rgba(0, 255, 135, 0.14);
+    }
+
+    .feature-icon { font-size: 2.2rem; margin-bottom: 0.8rem; }
+    .feature-title { color: #00FF87; font-size: 1.15rem; font-weight: 700; margin-bottom: 0.45rem; }
+    .feature-desc { color: #B0BEC5; font-size: 0.92rem; line-height: 1.6; }
+    </style>
 """, unsafe_allow_html=True)
 
 # --- Hero Section ---
