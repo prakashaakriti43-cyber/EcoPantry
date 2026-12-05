@@ -6,6 +6,14 @@ import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 
+# --- Page Config (Declared Once) ---
+st.set_page_config(
+    page_title="EcoPantry - Home",
+    page_icon="🥗",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
+
 # --- Helper Functions ---
 def get_image_base64(path):
     try:
@@ -15,16 +23,6 @@ def get_image_base64(path):
         return None
 
 logo_b64 = get_image_base64("assets/logo.png")
-
-# --- Page Config ---
-st.set_page_config(
-    page_title="EcoPantry - Home",
-    page_icon="🌿",
-    layout="wide",
-    initial_sidebar_state="expanded"
-)
-
-apply_custom_sidebar_style()
 
 # --- Data Processing for Dynamic Metrics ---
 pantry_path = "data/pantry.csv"
@@ -75,7 +73,6 @@ overdue_leftovers = len(leftovers_df[leftovers_df["Days Stored"] > 3]) if not le
 raw_score = 100 - (expired_count * 5) - (overdue_leftovers * 2) + (fresh_count * 1)
 eco_score = max(0, min(100, raw_score))
 
-# SVG circle circumference for r=28 is ~175.9
 circumference = 175.9
 stroke_offset = circumference - (eco_score / 100) * circumference
 
@@ -112,7 +109,7 @@ st.markdown("""
     .fade-in-2 { animation: fadeSlideUp 0.8s ease-out forwards; }
     .fade-in-3 { animation: fadeSlideUp 1.0s ease-out forwards; }
 
-    /* Sidebar Customization */
+    /* Clean Sidebar Customization */
     section[data-testid="stSidebar"] {
         background-color: #101412 !important;
         border-right: 1px solid rgba(0, 255, 135, 0.12);
