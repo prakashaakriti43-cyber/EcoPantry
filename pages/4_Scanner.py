@@ -187,7 +187,6 @@ def parse_date_to_iso(date_str):
         except ValueError:
             continue
             
-    # Handle month/year formats like "08/2026"
     m_y_match = re.match(r'^(\d{2})[/-](\d{4})$', date_str)
     if m_y_match:
         m, y = int(m_y_match.group(1)), int(m_y_match.group(2))
@@ -215,15 +214,11 @@ def get_barcode(image):
     """Detect barcodes using OpenCV without requiring ZBar."""
     try:
         detector = cv2.barcode.BarcodeDetector()
-
         barcode_data, points, _ = detector.detectAndDecode(image)
-
         if barcode_data:
             return barcode_data
-
     except Exception:
         pass
-
     return None
 
 def lookup_product(barcode):
@@ -289,11 +284,9 @@ if uploaded_file:
 
     with col2:
         with st.spinner("⚡ Running AI vision engine & decoding barcode..."):
-            # 1. Barcode Search
             barcode = get_barcode(img_array)
             product_name = lookup_product(barcode) if barcode else "Scanned Package Item"
 
-            # 2. OCR Search
             ocr_results = reader.readtext(img_array)
             extracted_text = "\n".join([r[1] for r in ocr_results])
             detected_expiry_str = extract_expiry(extracted_text)
@@ -301,7 +294,6 @@ if uploaded_file:
 
         st.markdown('### 🔍 Analysis Diagnostics')
 
-        # Product Identification Display
         if barcode:
             safe_prod = html.escape(product_name)
             st.markdown(f"""
@@ -319,7 +311,6 @@ if uploaded_file:
                 </div>
             """, unsafe_allow_html=True)
 
-        # Expiry Date Display
         if detected_expiry_str:
             safe_exp = html.escape(detected_expiry_str)
             st.markdown(f"""
@@ -336,7 +327,6 @@ if uploaded_file:
                 </div>
             """, unsafe_allow_html=True)
 
-        # View Raw OCR Logs
         with st.expander("📄 Raw Vision Console Logs"):
             if extracted_text.strip():
                 safe_text = html.escape(extracted_text)
@@ -378,6 +368,33 @@ if uploaded_file:
                 st.success(f"🎉 **{form_product_name}** added to your pantry successfully!")
             else:
                 st.error("Please specify a valid product name before submitting.")
+
+# --- Added Feature: Recent Scans / Quick Status Preview Tray ---
+st.divider()
+st.markdown("### ⚡ Quick Scanner Tips & Recent Workflow Status")
+
+tip_c1, tip_c2, tip_c3 = st.columns(3)
+with tip_c1:
+    st.markdown("""
+        <div class="glass-card" style="height: 100%;">
+            <div class="metric-label" style="color: #00FF87;">💡 Best Scanning Angle</div>
+            <p style="color: #B2C2B8; font-size: 0.9rem; margin-top: 0.5rem;">Ensure barcodes and "Best Before" ink stamps are well-lit and facing forward to maximize OCR accuracy.</p>
+        </div>
+    """, unsafe_allow_html=True)
+with tip_c2:
+    st.markdown("""
+        <div class="glass-card" style="height: 100%;">
+            <div class="metric-label" style="color: #00FF87;">⚡ OpenFoodFacts Sync</div>
+            <p style="color: #B2C2B8; font-size: 0.9rem; margin-top: 0.5rem;">Global product databases are queried instantly via barcode hashes to auto-fill commercial item titles.</p>
+        </div>
+    """, unsafe_allow_html=True)
+with tip_c3:
+    st.markdown("""
+        <div class="glass-card" style="height: 100%;">
+            <div class="metric-label" style="color: #00FF87;">🔄 Instant Ledger Push</div>
+            <p style="color: #B2C2B8; font-size: 0.9rem; margin-top: 0.5rem;">Submitted items sync directly into your main <code>pantry.csv</code> file for live metrics calculation.</p>
+        </div>
+    """, unsafe_allow_html=True)
 
 # --- Footer ---
 st.markdown("""
