@@ -24,6 +24,18 @@ def get_image_base64(path):
 
 logo_b64 = get_image_base64("assets/logo.png")
 
+def safe_switch(possible_paths):
+    """Helper to try multiple possible page filenames to prevent StreamlitPageNotFoundError."""
+    if isinstance(possible_paths, str):
+        possible_paths = [possible_paths]
+    for path in possible_paths:
+        try:
+            st.switch_page(path)
+            return
+        except Exception:
+            continue
+    st.error(f"Could not find destination page. Please check your file names in the `pages/` folder.")
+
 # --- Sidebar: Evaluator Demo Mode Toggle ---
 with st.sidebar:
     st.markdown("### ⚙️ Evaluator Controls")
@@ -31,20 +43,19 @@ with st.sidebar:
     st.markdown("---")
     st.markdown("### 🧭 Quick Navigation")
     if st.button("📋 Pantry Inventory", use_container_width=True):
-        st.switch_page("pages/2_Pantry.py")
+        safe_switch(["pages/2_Pantry.py", "pages/Pantry.py"])
     if st.button("🍽️ Leftovers Manager", use_container_width=True):
-        st.switch_page("pages/3_Leftovers.py")
+        safe_switch(["pages/3_Leftovers.py", "pages/Leftovers.py"])
     if st.button("🤖 AI Copilot", use_container_width=True):
-        st.switch_page("pages/4_Chatbot.py")
+        safe_switch(["pages/4_Chatbot.py", "pages/Chatbot.py"])
     if st.button("📊 Analytics Dashboard", use_container_width=True):
-        st.switch_page("pages/analytics.py")
+        safe_switch(["pages/analytics.py", "pages/Analytics.py"])
 
 # --- Data Processing with Demo Mode Fallback ---
 pantry_path = "data/pantry.csv"
 leftovers_path = "data/leftovers.csv"
 
 if demo_mode:
-    # Rich sample data for flabbergasting reviewers instantly
     pantry_df = pd.DataFrame([
         {"Product": "Organic Whole Milk", "Category": "Dairy", "Expiry Date": str(date.today()), "Quantity": 1},
         {"Product": "Fresh Baby Spinach", "Category": "Produce", "Expiry Date": str(date.today()), "Quantity": 2},
@@ -97,50 +108,37 @@ overdue_leftovers = len(leftovers_df[leftovers_df["Days Stored"] > 3]) if not le
 raw_score = 100 - (expired_count * 5) - (overdue_leftovers * 2) + (fresh_count * 1)
 eco_score = max(0, min(100, raw_score))
 
-estimated_co2_saved = round(fresh_count * 2.4, 1) # ~2.4 kg CO2e per rescued food item
+estimated_co2_saved = round(fresh_count * 2.4, 1)
 estimated_money_saved = round(fresh_count * 3.80, 2)
 
-# --- Next-Gen Glassmorphic UI Styling with Animations ---
+# --- Next-Gen Glassmorphic UI Styling ---
 st.markdown("""
     <style>
     hr { display: none !important; }
     .stApp { background-color: #0B0F0D; }
     .block-container { padding-top: 2rem !important; padding-bottom: 4rem !important; max-width: 1150px; }
 
-    /* Custom Animations */
     @keyframes fadeInUp {
         from { opacity: 0; transform: translateY(20px); }
         to { opacity: 1; transform: translateY(0); }
     }
     .animated-block { animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
-    /* Hero Typography */
     .hero-title {
-        text-align: center;
-        font-size: 3.6rem !important;
-        font-weight: 900;
+        text-align: center; font-size: 3.6rem !important; font-weight: 900;
         background: linear-gradient(135deg, #A8E6CF 0%, #00FF87 50%, #2E7D32 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        letter-spacing: -1.2px;
-        margin-bottom: 0.3rem;
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        letter-spacing: -1.2px; margin-bottom: 0.3rem;
         filter: drop-shadow(0 0 25px rgba(0, 255, 135, 0.35));
     }
-    
     .hero-subtitle {
-        text-align: center;
-        font-size: 1.15rem !important;
-        font-weight: 400;
-        color: #8E9B90 !important;
-        margin-bottom: 2rem;
-        letter-spacing: 0.2px;
+        text-align: center; font-size: 1.15rem !important; font-weight: 400;
+        color: #8E9B90 !important; margin-bottom: 2rem; letter-spacing: 0.2px;
     }
 
-    /* Glowing Logo */
     .logo-container { display: flex; justify-content: center; align-items: center; margin: 0.5rem 0 2.2rem 0; }
     .logo-wrapper {
-        padding: 8px;
-        border-radius: 28px;
+        padding: 8px; border-radius: 28px;
         background: linear-gradient(135deg, rgba(0, 255, 135, 0.3), rgba(0, 255, 135, 0.05));
         box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6), 0 0 25px rgba(0, 255, 135, 0.25);
         transition: transform 0.4s ease;
@@ -148,75 +146,52 @@ st.markdown("""
     .logo-wrapper:hover { transform: scale(1.04); }
     .logo-wrapper img { max-width: 180px; width: 100%; border-radius: 20px; display: block; }
 
-    /* Metric Dashboard Grid */
     .stats-banner { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; margin-bottom: 1.5rem; }
     .stat-card {
-        background: rgba(20, 26, 23, 0.75);
-        border: 1px solid rgba(0, 255, 135, 0.15);
-        border-radius: 18px;
-        padding: 1.4rem 1rem;
-        text-align: center;
-        backdrop-filter: blur(14px);
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
-        transition: all 0.35s ease;
-        position: relative;
-        overflow: hidden;
+        background: rgba(20, 26, 23, 0.75); border: 1px solid rgba(0, 255, 135, 0.15);
+        border-radius: 18px; padding: 1.4rem 1rem; text-align: center; backdrop-filter: blur(14px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4); position: relative; overflow: hidden;
     }
     .stat-card::before {
         content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px;
         background: linear-gradient(90deg, #00FF87, transparent); opacity: 0.6;
     }
-    .stat-card:hover { border-color: rgba(0, 255, 135, 0.4); transform: translateY(-4px); }
     .stat-number { font-size: 2.2rem; font-weight: 800; color: #00FF87; text-shadow: 0 0 12px rgba(0, 255, 135, 0.3); }
     .stat-label { font-size: 0.82rem; color: #8E9B90; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; margin-top: 0.3rem; }
 
-    /* Real-World Impact Ticker Bar */
     .impact-ticker {
         display: flex; justify-content: space-around; align-items: center;
         background: linear-gradient(90deg, rgba(0, 255, 135, 0.08), rgba(46, 125, 50, 0.12));
-        border: 1px solid rgba(0, 255, 135, 0.2);
-        border-radius: 16px; padding: 1rem; margin-bottom: 1.8rem;
+        border: 1px solid rgba(0, 255, 135, 0.2); border-radius: 16px; padding: 1rem; margin-bottom: 1.8rem;
         backdrop-filter: blur(10px); text-align: center;
     }
     .impact-item { color: #A8E6CF; font-size: 0.95rem; font-weight: 600; }
     .impact-highlight { color: #00FF87; font-weight: 800; }
 
-    /* Alert & AI Rec Boxes */
-    .alert-box { background: rgba(255, 75, 75, 0.08); border: 1px solid rgba(255, 75, 75, 0.3); border-radius: 18px; padding: 1.2rem 1.5rem; margin-bottom: 1.8rem; backdrop-filter: blur(10px); }
+    .alert-box { background: rgba(255, 75, 75, 0.08); border: 1px solid rgba(255, 75, 75, 0.3); border-radius: 18px; padding: 1.2rem 1.5rem; margin-bottom: 1.8rem; }
     .alert-item { color: #FF8A8A; font-size: 0.95rem; margin-bottom: 0.4rem; }
-    .rec-box { background: rgba(0, 255, 135, 0.06); border: 1px solid rgba(0, 255, 135, 0.2); border-left: 5px solid #00FF87; border-radius: 0 18px 18px 0; padding: 1.25rem 1.5rem; margin-bottom: 2rem; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); }
+    .rec-box { background: rgba(0, 255, 135, 0.06); border: 1px solid rgba(0, 255, 135, 0.2); border-left: 5px solid #00FF87; border-radius: 0 18px 18px 0; padding: 1.25rem 1.5rem; margin-bottom: 2rem; }
 
-    /* Section Headers */
     .section-title { color: #E0E0E0; font-size: 1.35rem; font-weight: 700; margin: 1.8rem 0 1rem 0; display: flex; align-items: center; gap: 8px; }
 
-    /* Buttons */
     div.stButton > button {
         background: rgba(20, 26, 23, 0.8) !important;
         border: 1px solid rgba(0, 255, 135, 0.25) !important;
-        color: #00FF87 !important;
-        border-radius: 14px !important;
-        font-weight: 700 !important;
-        font-size: 0.92rem !important;
-        height: 3.4rem !important;
-        transition: all 0.3s ease !important;
-        width: 100%;
-        backdrop-filter: blur(8px);
+        color: #00FF87 !important; border-radius: 14px !important;
+        font-weight: 700 !important; font-size: 0.92rem !important; height: 3.4rem !important;
+        transition: all 0.3s ease !important; width: 100%; backdrop-filter: blur(8px);
     }
     div.stButton > button:hover {
         background: linear-gradient(135deg, #00FF87 0%, #1B5E20 100%) !important;
-        color: #080C0A !important;
-        border-color: #00FF87 !important;
-        box-shadow: 0 0 25px rgba(0, 255, 135, 0.45) !important;
-        transform: translateY(-2px);
+        color: #080C0A !important; border-color: #00FF87 !important;
+        box-shadow: 0 0 25px rgba(0, 255, 135, 0.45) !important; transform: translateY(-2px);
     }
 
-    /* Feature Capabilities Grid */
     .grid-container { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.2rem; margin-top: 1rem; margin-bottom: 2.5rem; }
     .feature-card {
         background: rgba(20, 26, 23, 0.7); border: 1px solid rgba(0, 255, 135, 0.15);
-        border-radius: 20px; padding: 1.6rem; transition: all 0.35s ease; backdrop-filter: blur(12px);
+        border-radius: 20px; padding: 1.6rem; backdrop-filter: blur(12px);
     }
-    .feature-card:hover { transform: translateY(-4px); border-color: rgba(0, 255, 135, 0.4); background: rgba(26, 33, 29, 0.85); }
     .feature-icon { font-size: 2.2rem; margin-bottom: 0.8rem; }
     .feature-title { color: #00FF87; font-size: 1.15rem; font-weight: 700; margin-bottom: 0.4rem; }
     .feature-desc { color: #B0BEC5; font-size: 0.92rem; line-height: 1.6; }
@@ -249,11 +224,11 @@ st.markdown(f"""
         <div class="stat-label">Pantry Items</div>
     </div>
     <div class="stat-card">
-        <div class="stat-number" style="color: #FFB74D; text-shadow: 0 0 12px rgba(255, 183, 77, 0.3);">{expiring_soon_count}</div>
+        <div class="stat-number" style="color: #FFB74D;">{expiring_soon_count}</div>
         <div class="stat-label">Expiring Soon</div>
     </div>
     <div class="stat-card">
-        <div class="stat-number" style="color: #64B5F6; text-shadow: 0 0 12px rgba(100, 181, 246, 0.3);">{total_leftovers}</div>
+        <div class="stat-number" style="color: #64B5F6;">{total_leftovers}</div>
         <div class="stat-label">Leftovers</div>
     </div>
     <div class="stat-card">
@@ -299,19 +274,19 @@ col_chart, col_metric = st.columns([1.3, 1])
 with col_chart:
     st.markdown("<div class='section-title'>📊 Live Pantry Health Breakdown</div>", unsafe_allow_html=True)
     fig = go.Figure(data=[go.Pie(
-        labels=['Fresh Items', 'Expiring Soon', 'Expired'],
+        labels=['Fresh', 'Expiring Soon', 'Expired'],
         values=[fresh_count, expiring_soon_count, expired_count],
-        hole=0.6,
+        hole=0.65,
         marker=dict(colors=['#00FF87', '#FFB74D', '#FF4B4B']),
-        textinfo='label+value',
-        textfont=dict(color='#E0E0E0', size=13)
+        textinfo='label+percent',
+        textfont=dict(color='#E0E0E0', size=12)
     )])
     fig.update_layout(
         paper_bgcolor='rgba(0,0,0,0)',
         plot_bgcolor='rgba(0,0,0,0)',
         showlegend=False,
-        margin=dict(t=10, b=10, l=10, r=10),
-        height=240
+        margin=dict(t=20, b=20, l=20, r=20),
+        height=260
     )
     st.plotly_chart(fig, use_container_width=True)
 
@@ -320,11 +295,11 @@ with col_metric:
     if urgent_items:
         st.markdown(f"<p style='color: #B0BEC5; font-size: 0.9rem;'>You have items like <strong>{', '.join(urgent_items)}</strong> waiting to be cooked!</p>", unsafe_allow_html=True)
         if st.button("🍳 Generate 'Use-It-Up' Recipe", key="btn_quick_recipe"):
-            st.switch_page("pages/recipe.py")
+            safe_switch(["pages/recipe.py", "pages/6_Recipe.py", "pages/Recipe.py"])
     else:
         st.markdown("<p style='color: #B0BEC5; font-size: 0.9rem;'>No items are expiring right away. Your kitchen is running sustainably! 🎉</p>", unsafe_allow_html=True)
         if st.button("📖 Explore All Recipes", key="btn_all_recipes"):
-            st.switch_page("pages/recipe.py")
+            safe_switch(["pages/recipe.py", "pages/6_Recipe.py", "pages/Recipe.py"])
 
 # --- Fixed 2x4 Bento Grid Navigation ---
 st.markdown("<div class='section-title'>⚡ System Navigation Hub</div>", unsafe_allow_html=True)
@@ -333,22 +308,22 @@ r1_c1, r1_c2, r1_c3, r1_c4 = st.columns(4)
 r2_c1, r2_c2, r2_c3, r2_c4 = st.columns(4)
 
 with r1_c1:
-    if st.button("📋 Pantry", key="nav_pantry"): st.switch_page("pages/2_Pantry.py")
+    if st.button("📋 Pantry", key="nav_pantry"): safe_switch(["pages/2_Pantry.py", "pages/Pantry.py"])
 with r1_c2:
-    if st.button("🍽️ Leftovers", key="nav_leftovers"): st.switch_page("pages/3_Leftovers.py")
+    if st.button("🍽️ Leftovers", key="nav_leftovers"): safe_switch(["pages/3_Leftovers.py", "pages/Leftovers.py"])
 with r1_c3:
-    if st.button("🤖 AI Assistant", key="nav_chatbot"): st.switch_page("pages/4_Chatbot.py")
+    if st.button("🤖 AI Assistant", key="nav_chatbot"): safe_switch(["pages/4_Chatbot.py", "pages/Chatbot.py"])
 with r1_c4:
-    if st.button("ℹ️ About", key="nav_about"): st.switch_page("pages/5_About.py")
+    if st.button("ℹ️ About", key="nav_about"): safe_switch(["pages/5_About.py", "pages/About.py"])
 
 with r2_c1:
-    if st.button("📊 Analytics", key="nav_analytics"): st.switch_page("pages/analytics.py")
+    if st.button("📊 Analytics", key="nav_analytics"): safe_switch(["pages/analytics.py", "pages/Analytics.py"])
 with r2_c2:
-    if st.button("📖 Recipes", key="nav_recipes"): st.switch_page("pages/recipe.py")
+    if st.button("📖 Recipes", key="nav_recipes"): safe_switch(["pages/recipe.py", "pages/Recipe.py"])
 with r2_c3:
-    if st.button("📷 Scanner", key="nav_scanner"): st.switch_page("pages/scanner.py")
+    if st.button("📷 Scanner", key="nav_scanner"): safe_switch(["pages/scanner.py", "pages/Scanner.py"])
 with r2_c4:
-    if st.button("🍽️ Waste Auditor", key="nav_auditor"): st.switch_page("pages/8_Waste_Auditor.py")
+    if st.button("🍽️ Waste Auditor", key="nav_auditor"): safe_switch(["pages/8_Waste_Auditor.py", "pages/Waste_Auditor.py"])
 
 st.write("")
 
@@ -365,7 +340,6 @@ if search_query:
 
 # --- Feature Capabilities Grid ---
 st.markdown("<div class='section-title'>🚀 Core System Capabilities</div>", unsafe_allow_html=True)
-
 st.markdown("""
 <div class="grid-container">
     <div class="feature-card">
@@ -442,15 +416,6 @@ def render_floating_bot():
             border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;
             box-shadow: 0 8px 20px rgba(0,0,0,0.5), 0 0 10px rgba(0, 255, 135, 0.2); transition: all 0.35s ease;
         `;
-
-        btn.onmouseover = () => { 
-            btn.style.transform = 'scale(1.12)';
-            btn.style.boxShadow = '0 0 25px rgba(0, 255, 135, 0.7), 0 8px 20px rgba(0,0,0,0.6)';
-        };
-        btn.onmouseout = () => { 
-            btn.style.transform = 'scale(1)';
-            btn.style.boxShadow = '0 8px 20px rgba(0,0,0,0.5), 0 0 10px rgba(0, 255, 135, 0.2)';
-        };
 
         let isOpen = false;
         btn.onclick = () => {
