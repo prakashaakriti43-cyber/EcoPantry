@@ -30,53 +30,38 @@ st.set_page_config(
 apply_custom_sidebar_style()
 
 # ---------------------------------------------------------
-# Custom Styling (CSS)
+# Custom Styling (CSS) - Next-Gen Glassmorphism & Neon Accents
 # ---------------------------------------------------------
 st.markdown("""
     <style>
-    /* Google Fonts Import */
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
     html, body, [class*="css"] {
         font-family: 'Plus Jakarta Sans', sans-serif;
     }
 
-    /* Global Page Background & Padding */
+    /* Aurora & Radial Background */
     .stApp {
-        background-color: #0B0F0D;
-        background-image: 
-            radial-gradient(at 0% 0%, rgba(0, 255, 135, 0.05) 0px, transparent 50%),
-            radial-gradient(at 100% 100%, rgba(14, 30, 22, 0.5) 0px, transparent 50%);
+        background: radial-gradient(circle at 50% 0%, rgba(0, 255, 135, 0.08) 0%, rgba(11, 15, 13, 1) 50%), #0B0F0D;
     }
 
     .main .block-container {
         padding-top: 2rem !important;
         padding-bottom: 4rem !important;
-        max-width: 1100px;
+        max-width: 1120px;
     }
 
-    /* Modern Hero Banner Header */
+    /* Hero Banner */
     .hero-container {
-        background: linear-gradient(135deg, rgba(20, 32, 26, 0.8) 0%, rgba(12, 20, 16, 0.9) 100%);
-        border: 1px solid rgba(0, 255, 135, 0.2);
+        background: linear-gradient(135deg, rgba(20, 32, 26, 0.85) 0%, rgba(12, 20, 16, 0.95) 100%);
+        border: 1px solid rgba(0, 255, 135, 0.25);
         border-radius: 24px;
-        padding: 2.2rem 2.5rem;
+        padding: 2.5rem 2.8rem;
         margin-bottom: 2rem;
         backdrop-filter: blur(16px);
-        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.05);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.06);
         position: relative;
         overflow: hidden;
-    }
-
-    .hero-container::before {
-        content: '';
-        position: absolute;
-        top: -50%;
-        left: -50%;
-        width: 200%;
-        height: 200%;
-        background: radial-gradient(circle, rgba(0, 255, 135, 0.08) 0%, transparent 60%);
-        pointer-events: none;
     }
 
     .page-title {
@@ -84,128 +69,135 @@ st.markdown("""
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         font-weight: 800;
-        font-size: 2.5rem;
-        letter-spacing: -1px;
+        font-size: 2.8rem;
+        letter-spacing: -1.2px;
         margin-bottom: 0.4rem;
+        filter: drop-shadow(0 0 25px rgba(0, 255, 135, 0.3));
     }
 
     .page-subtitle {
-        color: #94A3B8;
-        font-size: 1.05rem;
+        color: #9AA89D;
+        font-size: 1.1rem;
         font-weight: 400;
         margin: 0;
     }
 
-    /* Metric Cards */
-    .metric-card {
-        background: rgba(18, 26, 22, 0.7);
-        border: 1px solid rgba(0, 255, 135, 0.15);
+    /* Stat Cards */
+    .stat-card {
+        background: linear-gradient(180deg, rgba(22, 30, 26, 0.9) 0%, rgba(14, 20, 17, 0.95) 100%);
+        border: 1px solid rgba(0, 255, 135, 0.18);
         border-radius: 20px;
-        padding: 1.4rem 1.6rem;
-        backdrop-filter: blur(12px);
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        padding: 1.5rem 1.6rem;
+        backdrop-filter: blur(14px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: relative;
+        overflow: hidden;
     }
 
-    .metric-card:hover {
-        border-color: rgba(0, 255, 135, 0.4);
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background: linear-gradient(90deg, transparent, #00FF87, transparent);
+        opacity: 0.8;
+    }
+
+    .stat-card:hover {
+        border-color: rgba(0, 255, 135, 0.45);
         transform: translateY(-4px);
-        box-shadow: 0 14px 35px rgba(0, 255, 135, 0.12);
+        box-shadow: 0 14px 35px rgba(0, 255, 135, 0.15);
     }
 
-    .metric-label {
+    .stat-label {
         color: #8E9B90;
-        font-size: 0.8rem;
+        font-size: 0.78rem;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 1px;
+        letter-spacing: 1.2px;
     }
 
-    .metric-value {
+    .stat-value {
         color: #00FF87;
-        font-size: 2rem;
+        font-size: 2.2rem;
         font-weight: 800;
         margin-top: 0.4rem;
-        text-shadow: 0 0 12px rgba(0, 255, 135, 0.3);
+        text-shadow: 0 0 15px rgba(0, 255, 135, 0.35);
     }
 
-    /* Form Design */
+    /* Form Design Integration */
     div[data-testid="stForm"] {
-        background: rgba(16, 23, 19, 0.75) !important;
-        border: 1px solid rgba(0, 255, 135, 0.2) !important;
+        background: linear-gradient(145deg, rgba(18, 26, 22, 0.85) 0%, rgba(12, 18, 15, 0.95) 100%) !important;
+        border: 1px solid rgba(0, 255, 135, 0.22) !important;
         border-radius: 24px !important;
-        padding: 2.2rem !important;
-        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4) !important;
+        padding: 2.4rem !important;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5) !important;
         backdrop-filter: blur(16px) !important;
     }
 
     .form-header-text {
         color: #00FF87;
-        font-size: 1.35rem;
+        font-size: 1.4rem;
         font-weight: 700;
         letter-spacing: -0.3px;
-        margin-bottom: 0.2rem;
-    }
-
-    /* Tip Cards */
-    .tip-card {
-        background: rgba(18, 26, 22, 0.6);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 16px;
-        padding: 1.25rem 1.4rem;
-        height: 100%;
-        transition: border-color 0.3s ease;
-    }
-    
-    .tip-card:hover {
-        border-color: rgba(0, 255, 135, 0.3);
+        margin-bottom: 0.3rem;
+        text-shadow: 0 0 10px rgba(0, 255, 135, 0.25);
     }
 
     /* Global Input Overrides */
     .stTextInput input, .stSelectbox > div > div, .stNumberInput input, .stDateInput input {
-        background-color: #0E1411 !important;
+        background-color: #0A0F0D !important;
         border: 1px solid rgba(255, 255, 255, 0.1) !important;
-        border-radius: 12px !important;
+        border-radius: 14px !important;
         color: #F1F5F9 !important;
-        transition: all 0.2s ease !important;
+        transition: all 0.25s ease !important;
     }
 
     .stTextInput input:focus, .stSelectbox > div > div:focus, .stNumberInput input:focus, .stDateInput input:focus {
         border-color: #00FF87 !important;
-        box-shadow: 0 0 0 3px rgba(0, 255, 135, 0.15) !important;
+        box-shadow: 0 0 0 3px rgba(0, 255, 135, 0.2) !important;
     }
 
-    /* Primary Submit Button Styling */
+    /* Submit Button */
     div[data-testid="stForm"] button[kind="primary"] {
-        background: linear-gradient(135deg, #00FF87 0%, #00B862 100%) !important;
-        color: #051A10 !important;
+        background: linear-gradient(135deg, #00FF87 0%, #1B5E20 100%) !important;
+        color: #060A08 !important;
         border: none !important;
-        border-radius: 12px !important;
-        font-weight: 700 !important;
-        font-size: 1rem !important;
-        padding: 0.75rem 2rem !important;
+        border-radius: 14px !important;
+        font-weight: 800 !important;
+        font-size: 1.05rem !important;
+        padding: 0.85rem 2rem !important;
         transition: all 0.3s ease !important;
-        box-shadow: 0 4px 20px rgba(0, 255, 135, 0.3) !important;
+        box-shadow: 0 6px 25px rgba(0, 255, 135, 0.35) !important;
     }
 
     div[data-testid="stForm"] button[kind="primary"]:hover {
         transform: translateY(-2px);
-        box-shadow: 0 6px 25px rgba(0, 255, 135, 0.5) !important;
+        box-shadow: 0 8px 30px rgba(0, 255, 135, 0.55) !important;
     }
 
-    /* Expander Styling */
-    .streamlit-expanderHeader {
-        background: rgba(18, 26, 22, 0.5) !important;
-        border-radius: 12px !important;
-        border: 1px solid rgba(255, 255, 255, 0.05) !important;
-        color: #E2E8F0 !important;
-        font-weight: 600 !important;
+    /* Tip Cards */
+    .tip-card {
+        background: linear-gradient(145deg, rgba(20, 28, 24, 0.7) 0%, rgba(14, 20, 17, 0.8) 100%);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 18px;
+        padding: 1.5rem;
+        height: 100%;
+        backdrop-filter: blur(10px);
+        transition: all 0.3s ease;
+    }
+    
+    .tip-card:hover {
+        border-color: rgba(0, 255, 135, 0.4);
+        transform: translateY(-3px);
     }
 
-    /* Clean Dividers */
     hr {
         border-color: rgba(255, 255, 255, 0.08) !important;
-        margin: 2.5rem 0 !important;
+        margin: 3rem 0 !important;
     }
     </style>
 """, unsafe_allow_html=True)
@@ -224,13 +216,13 @@ else:
 # ---------------------------------------------------------
 st.markdown("""
     <div class="hero-container">
-        <h1 class="page-title">📦 Pantry Inventory</h1>
-        <p class="page-subtitle">Track, manage, and prevent food waste with your smart glowing pantry ledger.</p>
+        <h1 class="page-title">📦 Pantry Inventory Hub</h1>
+        <p class="page-subtitle">Track, monitor, and optimize your kitchen inventory with glowing real-time shelf life analytics.</p>
     </div>
 """, unsafe_allow_html=True)
 
 # ---------------------------------------------------------
-# Quick Metrics
+# Quick Metrics Banner
 # ---------------------------------------------------------
 col1, col2, col3 = st.columns(3)
 
@@ -240,28 +232,29 @@ today_str = date.today().strftime("%b %d, %Y")
 
 with col1:
     st.markdown(f"""
-        <div class="metric-card">
-            <div class="metric-label">Total Stocked Items</div>
-            <div class="metric-value">{total_items}</div>
+        <div class="stat-card">
+            <div class="stat-label">Total Stocked Items</div>
+            <div class="stat-value">{total_items}</div>
         </div>
     """, unsafe_allow_html=True)
 
 with col2:
     st.markdown(f"""
-        <div class="metric-card">
-            <div class="metric-label">Active Categories</div>
-            <div class="metric-value">{categories_count}</div>
+        <div class="stat-card">
+            <div class="stat-label">Active Categories</div>
+            <div class="stat-value">{categories_count}</div>
         </div>
     """, unsafe_allow_html=True)
 
 with col3:
     st.markdown(f"""
-        <div class="metric-card">
-            <div class="metric-label">Today's Date</div>
-            <div class="metric-value">{today_str}</div>
+        <div class="stat-card">
+            <div class="stat-label">Today's Date</div>
+            <div class="stat-value" style="font-size: 1.6rem; margin-top: 0.6rem; color: #E8F5E9;">{today_str}</div>
         </div>
     """, unsafe_allow_html=True)
 
+st.write("")
 st.write("")
 
 # ---------------------------------------------------------
@@ -269,12 +262,12 @@ st.write("")
 # ---------------------------------------------------------
 with st.form("add_item_form", clear_on_submit=True):
     st.markdown('<div class="form-header-text">✨ Log New Inventory Item</div>', unsafe_allow_html=True)
-    st.caption("Fill in the details below to log fresh produce or packaged items into your database.")
+    st.caption("Add fresh groceries or packaged provisions directly into your smart ledger system.")
     st.write("")
     
     r1_col1, r1_col2 = st.columns(2)
     with r1_col1:
-        product = st.text_input("Product Name", placeholder="e.g. Organic Oat Milk")
+        product = st.text_input("Product Name", placeholder="e.g., Organic Oat Milk")
     with r1_col2:
         category = st.selectbox(
             "Category",
@@ -322,7 +315,7 @@ if submitted:
         df_concat = pd.concat([existing_df, pd.DataFrame([new_item])], ignore_index=True)
         df_concat.to_csv(file_path, index=False)
 
-        st.toast(f"🎉 **{product}** added to inventory!", icon="✅")
+        st.toast(f"🎉 **{product}** added to your pantry!", icon="✅")
         st.rerun()
 
 st.divider()
@@ -330,12 +323,11 @@ st.divider()
 # ---------------------------------------------------------
 # Inventory List Section
 # ---------------------------------------------------------
-st.markdown("### 📋 Current Pantry Stock")
+st.markdown("### 📋 Current Pantry Stock Ledger")
 
 if not existing_df.empty:
     display_df = existing_df.copy()
     
-    # Calculate Freshness / Status logic
     today = date.today()
     display_df['Days Left'] = pd.to_datetime(display_df['Expiry Date']).dt.date.apply(lambda d: (d - today).days)
     
@@ -348,7 +340,6 @@ if not existing_df.empty:
 
     display_df['Status'] = display_df['Days Left'].apply(calculate_status)
 
-    # Interactive Dataframe Configuration
     st.dataframe(
         display_df,
         column_config={
@@ -358,7 +349,7 @@ if not existing_df.empty:
             "Purchase Date": st.column_config.DateColumn("Purchased"),
             "Expiry Date": st.column_config.DateColumn("Expires On"),
             "Days Left": st.column_config.ProgressColumn(
-                "Shelf Life Remaining (Days)",
+                "Shelf Life Remaining",
                 help="Days remaining until expiration",
                 format="%d days",
                 min_value=0,
@@ -370,40 +361,14 @@ if not existing_df.empty:
         hide_index=True
     )
 else:
-    st.info("💡 Your pantry inventory is currently empty. Use the form above to log groceries!")
+    st.info("💡 Your pantry inventory is currently empty. Use the sleek form above to start tracking items!")
 
 st.divider()
 
 # ---------------------------------------------------------
 # Notifications Section
 # ---------------------------------------------------------
-leftovers_data = []
-leftover_file = "data/leftovers.csv"
-
-if os.path.exists(leftover_file):
-    leftovers_df = pd.read_csv(leftover_file)
-    for _, row in leftovers_df.iterrows():
-        try:
-            stored = datetime.strptime(str(row["Date Stored"]), "%Y-%m-%d").date()
-            days_stored = (date.today() - stored).days
-            leftovers_data.append({
-                "name": row["Food Item"],
-                "days_stored": days_stored
-            })
-        except Exception:
-            pass
-
-st.markdown("### 🔔 Notifications & Alerts")
-
-pantry_items = []
-if not existing_df.empty:
-    for _, row in existing_df.iterrows():
-        pantry_items.append({
-            "name": row["Product"],
-            "expiry_date": str(row["Expiry Date"])
-        })
-
-leftovers = leftovers_data
+st.markdown("### 🔔 Automated Notifications & Alerts")
 
 notif_col1, notif_col2 = st.columns([3, 1], vertical_alignment="bottom")
 
@@ -417,11 +382,17 @@ if send_notif:
     if not user_email:
         st.warning("⚠️ Please enter a recipient email address first.")
     else:
+        pantry_items = []
+        for _, row in existing_df.iterrows():
+            pantry_items.append({
+                "name": row["Product"],
+                "expiry_date": str(row["Expiry Date"])
+            })
+
         success, message = check_and_send_notifications(
-    pantry_items=pantry_items,
-    user_email=user_email
-)
-        
+            pantry_items=pantry_items,
+            user_email=user_email
+        )
 
         if success:
             st.success(message)
@@ -433,17 +404,17 @@ st.divider()
 # ---------------------------------------------------------
 # Preservation & Storage Tips Section
 # ---------------------------------------------------------
-st.markdown("### 💡 Preservation & Storage Tips")
+st.markdown("### 💡 Expert Preservation & Storage Tips")
 
-with st.expander("📌 Learn how to make different categories last longer", expanded=False):
+with st.expander("📌 Learn professional techniques to make your groceries last longer", expanded=False):
     t1, t2, t3 = st.columns(3)
     
     with t1:
         st.markdown("""
         <div class="tip-card">
-            <h4 style="color: #00FF87; margin-top:0; font-size: 1.05rem;">🥛 Dairy & Milk</h4>
-            <p style="color: #94A3B8; font-size: 0.9rem; line-height: 1.5; margin:0;">
-            Keep stored in the main body of the fridge rather than door shelves, as temperatures fluctuate near the door.
+            <h4 style="color: #00FF87; margin-top:0; font-size: 1.1rem;">🥛 Dairy & Milk</h4>
+            <p style="color: #9AA89D; font-size: 0.92rem; line-height: 1.6; margin:0;">
+            Store milk in the main body of the refrigerator rather than the door shelves, where temperature fluctuations accelerate spoiling.
             </p>
         </div>
         """, unsafe_allow_html=True)
@@ -451,9 +422,9 @@ with st.expander("📌 Learn how to make different categories last longer", expa
     with t2:
         st.markdown("""
         <div class="tip-card">
-            <h4 style="color: #00FF87; margin-top:0; font-size: 1.05rem;">🥦 Produce & Veggies</h4>
-            <p style="color: #94A3B8; font-size: 0.9rem; line-height: 1.5; margin:0;">
-            Wrap leafy greens in paper towels inside sealed containers to absorb unwanted moisture and extend freshness.
+            <h4 style="color: #00FF87; margin-top:0; font-size: 1.1rem;">🥦 Produce & Veggies</h4>
+            <p style="color: #9AA89D; font-size: 0.92rem; line-height: 1.6; margin:0;">
+            Wrap leafy greens in paper towels inside sealed containers to absorb unwanted condensation and significantly extend freshness.
             </p>
         </div>
         """, unsafe_allow_html=True)
@@ -461,9 +432,9 @@ with st.expander("📌 Learn how to make different categories last longer", expa
     with t3:
         st.markdown("""
         <div class="tip-card">
-            <h4 style="color: #00FF87; margin-top:0; font-size: 1.05rem;">🍞 Bakery & Bread</h4>
-            <p style="color: #94A3B8; font-size: 0.9rem; line-height: 1.5; margin:0;">
-            Freeze extra slices if you won't consume the loaf within 3 to 4 days to prevent premature molding.
+            <h4 style="color: #00FF87; margin-top:0; font-size: 1.1rem;">🍞 Bakery & Bread</h4>
+            <p style="color: #9AA89D; font-size: 0.92rem; line-height: 1.6; margin:0;">
+            Slice and freeze extra portions if you won't finish the loaf within 3 to 4 days to prevent premature mold growth.
             </p>
         </div>
         """, unsafe_allow_html=True)
@@ -605,15 +576,11 @@ st.divider()
 st.markdown("### ⚙️ System Reset")
 
 with st.expander("🗑️ Reset Pantry Data", expanded=False):
-    st.warning("⚠️ **Warning**: This action will clear all saved pantry items. It cannot be undone!")
+    st.warning("⚠️ **Warning**: This action will clear all saved pantry items and cannot be undone.")
     if st.button("Clear All Inventory Data", key="btn_reset_data_add_page", type="secondary"):
         os.makedirs("data", exist_ok=True)
-        
-        p_path = "data/pantry.csv"
-        
         empty_pantry = pd.DataFrame(columns=["Product", "Category", "Purchase Date", "Expiry Date", "Quantity"])
-        empty_pantry.to_csv(p_path, index=False)
-        
+        empty_pantry.to_csv(file_path, index=False)
         st.success("All inventory data has been reset successfully!")
         st.rerun()
 
@@ -626,8 +593,8 @@ st.markdown("""
         text-align: center;
         width: 100%;
         padding: 1rem 0 2rem 0;
-        color: #64748B;
-        font-size: 0.85rem;
+        color: #6C7A70;
+        font-size: 0.88rem;
         line-height: 1.6;
     ">
         <strong style="color: #00FF87;">EcoPantry</strong> — Reducing Food Waste<br>
