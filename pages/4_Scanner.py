@@ -246,11 +246,11 @@ def save_to_pantry(product_name, category, quantity, expiry_date):
     os.makedirs("data", exist_ok=True)
     
     new_entry = pd.DataFrame([{
-        "Product Name": product_name,
+        "Product": product_name,
         "Category": category,
         "Quantity": quantity,
         "Expiry Date": expiry_date.strftime("%Y-%m-%d"),
-        "Added Date": date.today().strftime("%Y-%m-%d")
+        "Purchase Date": date.today().strftime("%Y-%m-%d")
     }])
 
     if os.path.exists(pantry_path):
@@ -349,7 +349,7 @@ if uploaded_file:
         with f2:
             form_category = st.selectbox(
                 "Category", 
-                ["Dairy", "Produce", "Bakery", "Beverages", "Snacks", "Meat & Seafood", "Pantry Staples", "Other"],
+                ["🥛 Dairy", "🥦 Vegetables", "🍎 Fruits", "🍞 Bakery", "🥨 Snacks", "🧃 Beverages", "🧊 Frozen", "📦 Others"],
                 index=0
             )
             
@@ -369,30 +369,30 @@ if uploaded_file:
             else:
                 st.error("Please specify a valid product name before submitting.")
 
-# --- Added Feature: Recent Scans / Quick Status Preview Tray ---
+# --- How to Use the AI Scanner Guide ---
 st.divider()
-st.markdown("### ⚡ Quick Scanner Tips & Recent Workflow Status")
+st.markdown("### 💡 How to Use the AI Scanner")
 
 tip_c1, tip_c2, tip_c3 = st.columns(3)
 with tip_c1:
     st.markdown("""
         <div class="glass-card" style="height: 100%;">
-            <div class="metric-label" style="color: #00FF87;">💡 Best Scanning Angle</div>
-            <p style="color: #B2C2B8; font-size: 0.9rem; margin-top: 0.5rem;">Ensure barcodes and "Best Before" ink stamps are well-lit and facing forward to maximize OCR accuracy.</p>
+            <div class="metric-label" style="color: #00FF87;">1. Upload Image</div>
+            <p style="color: #B2C2B8; font-size: 0.9rem; margin-top: 0.5rem;">Take a clear photo of your grocery package showing the expiration date or barcode.</p>
         </div>
     """, unsafe_allow_html=True)
 with tip_c2:
     st.markdown("""
         <div class="glass-card" style="height: 100%;">
-            <div class="metric-label" style="color: #00FF87;">⚡ OpenFoodFacts Sync</div>
-            <p style="color: #B2C2B8; font-size: 0.9rem; margin-top: 0.5rem;">Global product databases are queried instantly via barcode hashes to auto-fill commercial item titles.</p>
+            <div class="metric-label" style="color: #00FF87;">2. Review & Edit</div>
+            <p style="color: #B2C2B8; font-size: 0.9rem; margin-top: 0.5rem;">The AI will automatically scan the text and match the product details for you to verify.</p>
         </div>
     """, unsafe_allow_html=True)
 with tip_c3:
     st.markdown("""
         <div class="glass-card" style="height: 100%;">
-            <div class="metric-label" style="color: #00FF87;">🔄 Instant Ledger Push</div>
-            <p style="color: #B2C2B8; font-size: 0.9rem; margin-top: 0.5rem;">Submitted items sync directly into your main <code>pantry.csv</code> file for live metrics calculation.</p>
+            <div class="metric-label" style="color: #00FF87;">3. Save to Pantry</div>
+            <p style="color: #B2C2B8; font-size: 0.9rem; margin-top: 0.5rem;">Click the sync button to instantly add the item to your active kitchen inventory dashboard.</p>
         </div>
     """, unsafe_allow_html=True)
 
