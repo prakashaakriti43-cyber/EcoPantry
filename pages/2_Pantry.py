@@ -243,6 +243,7 @@ else:
 # ---------------------------------------------------------
 # Header Section & Live Waste Impact Ticker
 # ---------------------------------------------------------
+# --- Header Section & Live Waste Impact Ticker ---
 st.markdown("""
     <div class="hero-container">
         <h1 class="page-title">📦 Pantry Inventory Hub</h1>
@@ -252,12 +253,13 @@ st.markdown("""
 
 fresh_count = len(existing_df) if not existing_df.empty else 0
 est_co2 = round(fresh_count * 2.4, 1)
-est_money = round(fresh_count * 3.80, 2)
+# Estimated average value preserved per grocery item saved in INR (e.g., ₹250 per item)
+est_money = round(fresh_count * 250.0, 2)
 
 st.markdown(f"""
 <div class="impact-ticker">
     <div class="impact-item">🌍 CO₂ Prevented: <span class="impact-highlight">~{est_co2} kg</span></div>
-    <div class="impact-item">💰 Est. Value Preserved: <span class="impact-highlight">${est_money}</span></div>
+    <div class="impact-item">💰 Est. Value Preserved: <span class="impact-highlight">₹{est_money:,.2f}</span></div>
     <div class="impact-item">♻️ Active Ledger Health: <span class="impact-highlight">Optimal</span></div>
 </div>
 """, unsafe_allow_html=True)
