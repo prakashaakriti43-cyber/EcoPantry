@@ -30,149 +30,186 @@ SHELF_LIFE_MAP = {
 
 FILE_PATH = "data/leftovers.csv"
 
-# --- EcoPantry Glassmorphism Theme (CSS) ---
+# --- Next-Gen EcoPantry Glassmorphism Theme (CSS) ---
 st.markdown("""
     <style>
-    /* Global Page Styling */
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    html, body, [class*="css"] {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Aurora & Radial Background */
     .stApp {
-        background: #0B0F0D;
+        background: radial-gradient(circle at 50% 0%, rgba(0, 255, 135, 0.08) 0%, rgba(11, 15, 13, 1) 50%), #0B0F0D;
     }
     
     .block-container {
         padding-top: 2rem !important;
         padding-bottom: 4rem !important;
-        max-width: 1150px;
+        max-width: 1120px;
     }
 
-    /* Hero Typography */
+    /* Hero Banner */
     .hero-container {
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        padding-bottom: 1.25rem;
-        margin-bottom: 1.75rem;
+        background: linear-gradient(135deg, rgba(20, 32, 26, 0.85) 0%, rgba(12, 20, 16, 0.95) 100%);
+        border: 1px solid rgba(0, 255, 135, 0.25);
+        border-radius: 24px;
+        padding: 2.5rem 2.8rem;
+        margin-bottom: 2rem;
+        backdrop-filter: blur(16px);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.06);
     }
     
     .page-title {
-        background: linear-gradient(135deg, #A8E6CF 0%, #00FF87 50%, #388E3C 100%);
+        background: linear-gradient(135deg, #FFFFFF 0%, #00FF87 60%, #60EFFF 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
-        font-weight: 900;
-        font-size: 2.75rem;
-        letter-spacing: -0.8px;
-        margin: 0;
+        font-weight: 800;
+        font-size: 2.8rem;
+        letter-spacing: -1.2px;
+        margin-bottom: 0.4rem;
+        filter: drop-shadow(0 0 25px rgba(0, 255, 135, 0.3));
     }
     
     .page-subtitle {
-        color: #8E9B90;
-        font-size: 1.05rem;
-        margin-top: 0.4rem;
+        color: #9AA89D;
+        font-size: 1.1rem;
+        font-weight: 400;
+        margin: 0;
     }
 
     /* Glassmorphism Metric Cards */
-    .metric-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 1.25rem;
-        margin-bottom: 2rem;
+    .metric-card {
+        background: linear-gradient(180deg, rgba(22, 30, 26, 0.9) 0%, rgba(14, 20, 17, 0.95) 100%);
+        border: 1px solid rgba(0, 255, 135, 0.18);
+        border-radius: 20px;
+        padding: 1.5rem 1.6rem;
+        backdrop-filter: blur(14px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        position: relative;
+        overflow: hidden;
+        transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
-    .metric-card {
-        background: linear-gradient(145deg, rgba(26, 35, 30, 0.7), rgba(15, 20, 17, 0.8));
-        border: 1px solid rgba(0, 255, 135, 0.15);
-        border-radius: 18px;
-        padding: 1.25rem 1.5rem;
-        backdrop-filter: blur(12px);
-        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    .metric-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background: linear-gradient(90deg, transparent, #00FF87, transparent);
+        opacity: 0.8;
     }
     
     .metric-card:hover {
-        border-color: rgba(0, 255, 135, 0.4);
-        transform: translateY(-3px);
-        box-shadow: 0 12px 30px rgba(0, 255, 135, 0.15);
+        border-color: rgba(0, 255, 135, 0.45);
+        transform: translateY(-4px);
+        box-shadow: 0 14px 35px rgba(0, 255, 135, 0.15);
     }
 
     .metric-label {
         color: #8E9B90;
-        font-size: 0.82rem;
+        font-size: 0.78rem;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.8px;
+        letter-spacing: 1.2px;
     }
 
     .metric-value {
-        color: #FFFFFF;
-        font-size: 2.1rem;
+        color: #00FF87;
+        font-size: 2.2rem;
         font-weight: 800;
-        margin-top: 0.3rem;
+        margin-top: 0.4rem;
+        text-shadow: 0 0 15px rgba(0, 255, 135, 0.35);
     }
 
-    /* Recommendation Banner */
+    /* AI Recommendation Banner */
     .ai-banner {
-        background: linear-gradient(90deg, rgba(0, 255, 135, 0.08) 0%, rgba(56, 142, 60, 0.05) 100%);
-        border-left: 4px solid #00FF87;
-        border-radius: 8px 14px 14px 8px;
-        padding: 1rem 1.25rem;
-        color: #C8E6C9;
+        background: linear-gradient(135deg, rgba(0, 255, 135, 0.08) 0%, rgba(18, 25, 21, 0.85) 100%);
+        border: 1px solid rgba(0, 255, 135, 0.25);
+        border-left: 5px solid #00FF87;
+        border-radius: 16px;
+        padding: 1.3rem 1.6rem;
+        margin-top: 1rem;
+        margin-bottom: 1.8rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        backdrop-filter: blur(12px);
+        color: #E0E0E0;
         font-size: 0.95rem;
-        margin-top: 0.8rem;
-        margin-bottom: 1.5rem;
+        line-height: 1.5;
     }
 
     /* Forms & Containers */
     div[data-testid="stForm"] {
-        background: rgba(18, 24, 21, 0.75);
-        border: 1px solid rgba(0, 255, 135, 0.2);
-        border-radius: 20px;
-        padding: 2rem;
-        backdrop-filter: blur(10px);
-        box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+        background: linear-gradient(145deg, rgba(18, 26, 22, 0.85) 0%, rgba(12, 18, 15, 0.95) 100%) !important;
+        border: 1px solid rgba(0, 255, 135, 0.22) !important;
+        border-radius: 24px !important;
+        padding: 2.4rem !important;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5) !important;
+        backdrop-filter: blur(16px) !important;
     }
 
-    /* Form Buttons */
+    /* Form Inputs */
+    .stTextInput input, .stSelectbox > div > div, .stNumberInput input, .stDateInput input, .stTextArea textarea {
+        background-color: #0A0F0D !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        border-radius: 14px !important;
+        color: #F1F5F9 !important;
+    }
+
+    .stTextInput input:focus, .stSelectbox > div > div:focus, .stNumberInput input:focus, .stDateInput input:focus, .stTextArea textarea:focus {
+        border-color: #00FF87 !important;
+        box-shadow: 0 0 0 3px rgba(0, 255, 135, 0.2) !important;
+    }
+
+    /* Submit Button */
     div[data-testid="stForm"] button[kind="primary"] {
-        background: linear-gradient(135deg, #00C853 0%, #1B5E20 100%) !important;
-        color: #FFFFFF !important;
-        border: 1px solid rgba(0, 255, 135, 0.4) !important;
-        border-radius: 12px !important;
-        font-weight: 700 !important;
+        background: linear-gradient(135deg, #00FF87 0%, #1B5E20 100%) !important;
+        color: #060A08 !important;
+        border: none !important;
+        border-radius: 14px !important;
+        font-weight: 800 !important;
         font-size: 1.05rem !important;
-        padding: 0.75rem 2rem !important;
+        padding: 0.85rem 2rem !important;
         transition: all 0.3s ease !important;
+        box-shadow: 0 6px 25px rgba(0, 255, 135, 0.35) !important;
     }
 
     div[data-testid="stForm"] button[kind="primary"]:hover {
-        background: linear-gradient(135deg, #00FF87 0%, #2E7D32 100%) !important;
-        color: #000000 !important;
-        box-shadow: 0 0 25px rgba(0, 255, 135, 0.5) !important;
         transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(0, 255, 135, 0.55) !important;
     }
 
-    /* Status Badges */
-    .badge-safe {
-        background: rgba(76, 175, 80, 0.2);
-        color: #81C784;
-        padding: 4px 10px;
-        border-radius: 8px;
-        font-weight: 600;
-        font-size: 0.85rem;
+    .section-header {
+        color: #00FF87;
+        font-size: 1.4rem;
+        font-weight: 700;
+        letter-spacing: -0.3px;
+        margin-bottom: 0.3rem;
+        text-shadow: 0 0 10px rgba(0, 255, 135, 0.25);
     }
 
-    .badge-warn {
-        background: rgba(255, 152, 0, 0.2);
-        color: #FFB74D;
-        padding: 4px 10px;
-        border-radius: 8px;
-        font-weight: 600;
-        font-size: 0.85rem;
+    div[data-testid="stDataFrame"] {
+        background: rgba(16, 23, 19, 0.6);
+        border: 1px solid rgba(0, 255, 135, 0.15);
+        border-radius: 16px;
+        padding: 0.5rem;
+        backdrop-filter: blur(10px);
     }
 
-    .badge-danger {
-        background: rgba(244, 67, 54, 0.2);
-        color: #E57373;
-        padding: 4px 10px;
-        border-radius: 8px;
-        font-weight: 600;
-        font-size: 0.85rem;
+    .streamlit-expanderHeader {
+        background: rgba(18, 26, 22, 0.7) !important;
+        border: 1px solid rgba(0, 255, 135, 0.2) !important;
+        border-radius: 14px !important;
+        color: #E8F0EA !important;
+        font-weight: 600 !important;
+    }
+
+    hr {
+        border-color: rgba(255, 255, 255, 0.08) !important;
+        margin: 3rem 0 !important;
     }
     </style>
 """, unsafe_allow_html=True)
@@ -233,26 +270,28 @@ with col1:
 with col2:
     st.markdown(f"""
         <div class="metric-card">
-            <div class="metric-label">Consume Within 24 Hours</div>
-            <div class="metric-value" style="color: #FFD54F;">⚠️ {eat_soon_count}</div>
+            <div class="metric-label">Consume Within 24h</div>
+            <div class="metric-value" style="color: #FFB74D; text-shadow: 0 0 15px rgba(255, 183, 77, 0.35);">⚠️ {eat_soon_count}</div>
         </div>
     """, unsafe_allow_html=True)
 
 with col3:
     st.markdown(f"""
         <div class="metric-card">
-            <div class="metric-label">Expired / Need Discard</div>
-            <div class="metric-value" style="color: #E57373;">🔴 {expired_count}</div>
+            <div class="metric-label">Expired Portions</div>
+            <div class="metric-value" style="color: #FF5252; text-shadow: 0 0 15px rgba(255, 82, 82, 0.35);">🔴 {expired_count}</div>
         </div>
     """, unsafe_allow_html=True)
 
 st.write("")
 
 # --- Form Header & Category Selector ---
-st.markdown("### ➕ Log New Leftover Portion")
+st.markdown('<div class="section-header">➕ Log New Leftover Portion</div>', unsafe_allow_html=True)
+st.caption("Select your cooked meal category to automatically calculate safe refrigeration windows.")
+st.write("")
 
 category = st.selectbox(
-    "Select Food Category for AI Shelf-Life Auto-Detection",
+    "Select Food Category",
     list(SHELF_LIFE_MAP.keys())
 )
 
@@ -344,28 +383,22 @@ if save:
 
 st.divider()
 
-# --- Interactive Ledger Section ---
-st.markdown("### 📋 Stored Leftovers Ledger")
+# --- Interactive Ledger Section with Freshness Quick-Filters ---
+st.markdown('<div class="section-header">📋 Stored Leftovers Ledger</div>', unsafe_allow_html=True)
+st.caption("Monitor freshness countdowns and manage your cooked meal portions in real-time.")
+st.write("")
 
 if not df_existing.empty:
     
-    # Filter and Search Bar
+    # Filter and Search Bar + Quick Status Tabs
     f_col1, f_col2, f_col3 = st.columns([2, 1, 1])
     
     with f_col1:
-        search_query = st.text_input("🔍 Search Inventory", placeholder="Filter by item name...").strip().lower()
+        search_query = st.text_input("🔍 Search Inventory", placeholder="Search by meal name...").strip().lower()
     with f_col2:
         category_filter = st.selectbox("Filter Category", ["All Categories"] + list(SHELF_LIFE_MAP.keys()))
     with f_col3:
-        # Download CSV Export
-        csv_data = df_existing.to_csv(index=False).encode('utf-8')
-        st.download_button(
-            label="📥 Export Ledger CSV",
-            data=csv_data,
-            file_name=f"leftovers_export_{date.today()}.csv",
-            mime="text/csv",
-            use_container_width=True
-        )
+        status_filter = st.selectbox("Filter Freshness", ["All Statuses", "🟢 Safe", "🟡 Eat Soon", "🔴 Expired"])
 
     # Status Computation
     df_display = df_existing.copy()
@@ -379,11 +412,11 @@ if not df_existing.empty:
             days_remaining_list.append(max(0, diff))
 
             if diff < 0:
-                statuses.append("🔴 Discard (Expired)")
+                statuses.append("🔴 Expired")
             elif diff <= 1:
-                statuses.append("🟡 Eat Soon!")
+                statuses.append("🟡 Eat Soon")
             else:
-                statuses.append("🟢 Safe to Eat")
+                statuses.append("🟢 Safe")
         except Exception:
             statuses.append("⚪ Unknown")
             days_remaining_list.append(0)
@@ -391,11 +424,13 @@ if not df_existing.empty:
     df_display["Status"] = statuses
     df_display["Days Remaining"] = days_remaining_list
 
-    # Apply Search & Filter
+    # Apply Search & Filters
     if search_query:
         df_display = df_display[df_display["Food Item"].str.lower().str.contains(search_query)]
     if category_filter != "All Categories":
         df_display = df_display[df_display["Category"] == category_filter]
+    if status_filter != "All Statuses":
+        df_display = df_display[df_display["Status"] == status_filter]
 
     # Data Table View
     st.dataframe(
@@ -419,17 +454,29 @@ if not df_existing.empty:
         }
     )
 
-    # Item Removal Feature
-    with st.expander("🗑️ Manage / Remove Specific Portions"):
-        item_to_remove = st.selectbox("Select consumed or discarded item to remove:", df_existing["Food Item"].unique())
-        if st.button("Remove Selected Item", type="secondary"):
-            df_updated = df_existing[df_existing["Food Item"] != item_to_remove]
-            save_data(df_updated)
-            st.success(f"Removed **{item_to_remove}** from ledger.")
-            st.rerun()
+    # Export & Item Removal Feature Row
+    exp_col1, exp_col2 = st.columns([1, 1])
+    with exp_col1:
+        with st.expander("🗑️ Remove Consumed or Expired Portion"):
+            item_to_remove = st.selectbox("Select item to remove from ledger:", df_existing["Food Item"].unique())
+            if st.button("Confirm Removal", type="secondary"):
+                df_updated = df_existing[df_existing["Food Item"] != item_to_remove]
+                save_data(df_updated)
+                st.success(f"Removed **{item_to_remove}** from ledger.")
+                st.rerun()
+    with exp_col2:
+        with st.expander("📥 Export Ledger Data"):
+            csv_data = df_existing.to_csv(index=False).encode('utf-8')
+            st.download_button(
+                label="Download Leftovers CSV Report",
+                data=csv_data,
+                file_name=f"leftovers_export_{date.today()}.csv",
+                mime="text/csv",
+                use_container_width=True
+            )
 
 else:
-    st.info("💡 No active leftovers recorded yet. Use the form above to log cooked portions!")
+    st.info("💡 No active leftovers recorded yet. Use the sleek form above to log cooked portions!")
 
 # --- Floating Chatbot Widget Injection ---
 def render_floating_bot():
@@ -524,14 +571,8 @@ def render_floating_bot():
         btn.onmouseover = () => { 
             btn.style.transform = 'scale(1.12)';
             btn.style.borderColor = '#00FF87';
-            btn.style.boxShadow = '0 0 25px rgba(0, 255, 135, 0.7), 0 0 50px rgba(0, 255, 135, 0.3), 0 8px 20px rgba(0,0,0,0.6)';
+            btn.style.boxShadow = '0 0 25px rgba(0, 255, 135, 0.7), 0 8px 20px rgba(0,0,0,0.6)';
             btn.style.background = '#1A231D';
-            
-            tooltip.style.borderColor = '#00FF87';
-            tooltip.style.boxShadow = '0 0 15px rgba(0, 255, 135, 0.4)';
-
-            const svgIcon = btn.querySelector('#bot-svg-icon');
-            if (svgIcon) svgIcon.setAttribute('stroke', '#81C784');
         };
 
         btn.onmouseout = () => { 
@@ -539,12 +580,6 @@ def render_floating_bot():
             btn.style.borderColor = 'rgba(0, 255, 135, 0.4)';
             btn.style.boxShadow = '0 8px 20px rgba(0,0,0,0.5), 0 0 10px rgba(0, 255, 135, 0.2)';
             btn.style.background = '#121614';
-
-            tooltip.style.borderColor = 'rgba(0, 255, 135, 0.3)';
-            tooltip.style.boxShadow = '0 8px 24px rgba(0, 0, 0, 0.4)';
-
-            const svgIcon = btn.querySelector('#bot-svg-icon');
-            if (svgIcon) svgIcon.setAttribute('stroke', '#00FF87');
         };
 
         let isOpen = false;
