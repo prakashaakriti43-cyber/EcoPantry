@@ -20,17 +20,33 @@ apply_custom_sidebar_style()
 # --- Ultra-Modern Competition Styling (CSS) ---
 st.markdown("""
     <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    html, body, [class*="css"] {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
     /* Dark Theme Core */
     .stApp {
         background-color: #080C0A;
         background-image: radial-gradient(circle at 50% -20%, rgba(0, 255, 135, 0.12), transparent 75%);
     }
 
+    .block-container {
+        padding-top: 2rem !important;
+        padding-bottom: 4rem !important;
+        max-width: 1120px;
+    }
+
     /* Animated Neon Page Header */
     .hero-container {
-        padding: 1rem 0 1.5rem 0;
-        border-bottom: 1px solid rgba(0, 255, 135, 0.15);
-        margin-bottom: 1.5rem;
+        background: linear-gradient(135deg, rgba(20, 32, 26, 0.85) 0%, rgba(12, 20, 16, 0.95) 100%);
+        border: 1px solid rgba(0, 255, 135, 0.25);
+        border-radius: 24px;
+        padding: 2.5rem 2.8rem;
+        margin-bottom: 2rem;
+        backdrop-filter: blur(16px);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
     }
     
     .page-title {
@@ -46,18 +62,16 @@ st.markdown("""
 
     .page-subtitle {
         color: #8E9B90;
-        font-size: 1.05rem;
+        font-size: 1.1rem;
         font-weight: 400;
     }
 
     /* Metric Cards Grid */
     .stat-card {
-        background: rgba(18, 25, 21, 0.75);
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
-        border: 1px solid rgba(0, 255, 135, 0.2);
+        background: linear-gradient(180deg, rgba(22, 30, 26, 0.9) 0%, rgba(14, 20, 17, 0.95) 100%);
+        border: 1px solid rgba(0, 255, 135, 0.18);
         border-radius: 20px;
-        padding: 1.3rem 1.5rem;
+        padding: 1.5rem 1.6rem;
         position: relative;
         overflow: hidden;
         transition: all 0.35s ease;
@@ -86,21 +100,21 @@ st.markdown("""
         letter-spacing: -0.5px;
         line-height: 1.1;
         text-shadow: 0 0 15px rgba(0, 255, 135, 0.3);
+        margin-top: 0.4rem;
     }
 
     .stat-lbl {
         color: #8E9B90;
-        font-size: 0.82rem;
+        font-size: 0.78rem;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.8px;
-        margin-bottom: 0.4rem;
+        letter-spacing: 1.2px;
     }
 
     /* Section Headers */
     .section-header {
         color: #00FF87;
-        font-size: 1.25rem;
+        font-size: 1.35rem;
         font-weight: 800;
         margin-top: 1.5rem;
         margin-bottom: 0.8rem;
@@ -127,16 +141,6 @@ st.markdown("""
         padding: 1.2rem;
         margin-top: 1rem;
     }
-
-    .risk-title {
-        color: #FF5252;
-        font-weight: 800;
-        font-size: 1rem;
-        margin-bottom: 0.8rem;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
     </style>
 """, unsafe_allow_html=True)
 
@@ -148,13 +152,30 @@ st.markdown("""
     </div>
 """, unsafe_allow_html=True)
 
-# --- Data Loading & Preprocessing ---
+# --- Data Loading & Robust Normalization ---
 pantry_path = "data/pantry.csv"
 
 if os.path.exists(pantry_path):
-    pantry_df = pd.read_csv(pantry_path)
+    try:
+        pantry_df = pd.read_csv(pantry_path)
+    except Exception:
+        pantry_df = pd.DataFrame()
 else:
-    pantry_df = pd.DataFrame(columns=["Item Name", "Category", "Quantity", "Expiry Date", "Added Date"])
+    pantry_df = pd.DataFrame()
+
+# Normalize column names to prevent KeyErrors across different pages
+if not pantry_df.empty:
+    if "Item Name" not in pantry_df.columns and "Product" in pantry_df.columns:
+        pantry_df["Item Name"] = pantry_df["Product"]
+    elif "Product" not in pantry_df.columns and "Item Name" in pantry_df.columns:
+        pantry_df["Product"] = pantry_df["Item Name"]
+        
+    if "Category" not in pantry_df.columns:
+        pantry_df["Category"] = "Others"
+    if "Quantity" not in pantry_df.columns:
+        pantry_df["Quantity"] = 1
+    if "Expiry Date" not in pantry_df.columns:
+        pantry_df["Expiry Date"] = date.today().strftime("%Y-%m-%d")
 
 # --- Content Render ---
 if pantry_df.empty:
@@ -168,33 +189,43 @@ if pantry_df.empty:
         </div>
     """, unsafe_allow_html=True)
 else:
-    # Pre-calculate Expiry Statuses
+    # Accurate Expiry & Quantity Calculations
     today = date.today()
     expiring_soon_items = []
     expired_count = 0
     expiring_soon_count = 0
     fresh_count = 0
+    total_quantity = 0
 
     for idx, row in pantry_df.iterrows():
         try:
-            exp_date = datetime.strptime(str(row["Expiry Date"]), "%Y-%m-%d").date()
+            qty = float(row.get("Quantity", 1))
+        except Exception:
+            qty = 1.0
+        total_quantity += qty
+
+        try:
+            exp_date = datetime.strptime(str(row.get("Expiry Date")).strip(), "%Y-%m-%d").date()
             days_left = (exp_date - today).days
+            item_name = str(row.get("Item Name") or row.get("Product") or "Unknown Item")
+            cat = str(row.get("Category", "Others"))
+
             if days_left < 0:
                 expired_count += 1
             elif days_left <= 3:
                 expiring_soon_count += 1
-                expiring_soon_items.append({"Item": row["Item Name"], "Days": days_left, "Category": row["Category"]})
+                expiring_soon_items.append({"Item": item_name, "Days Left": f"{days_left} days" if days_left >= 0 else f"{abs(days_left)} days overdue", "Category": cat})
             else:
                 fresh_count += 1
         except Exception:
             fresh_count += 1
 
     total_items = len(pantry_df)
-    saved_food = total_items * 0.85                  # kg of food saved
-    saved_money = saved_food * 260                   # Estimate ₹260/kg
+    saved_food = total_quantity * 0.75               # Accurate estimated kg per unit
+    saved_money = saved_food * 250                   # ₹250 per kg estimated grocery value
     saved_co2 = saved_food * 1.9                     # 1.9 kg CO2e per kg food saved
-    trees_equivalent = round(saved_co2 / 20, 1)      # ~20kg CO2 per tree per year
-    pantry_health = int(((fresh_count + (expiring_soon_count * 0.5)) / total_items) * 100)
+    trees_equivalent = round(saved_co2 / 20, 1)      # ~20kg CO2 absorption per tree annually
+    pantry_health = int(((fresh_count + (expiring_soon_count * 0.5)) / max(1, total_items)) * 100)
 
     # --- Interactive Filter Control Bar ---
     st.markdown('<div class="section-header">🎛️ Analytics Filter Controls</div>', unsafe_allow_html=True)
@@ -205,9 +236,9 @@ else:
         selected_cat = st.selectbox("Filter Inventory Category:", categories)
         
     with f_col2:
-        st.write("") # Spacer
+        st.write("")
 
-    # Apply Filter to dataframe for visualizations
+    # Apply Filter for Visualizations
     filtered_df = pantry_df.copy()
     if selected_cat != "All Categories":
         filtered_df = filtered_df[filtered_df["Category"] == selected_cat]
@@ -221,7 +252,7 @@ else:
             <div class="stat-card">
                 <div class="stat-lbl">💰 Money Saved</div>
                 <div class="stat-val">₹{saved_money:,.0f}</div>
-                <div style="color: #6C7A70; font-size: 0.8rem; margin-top: 0.4rem;">Prevented waste value</div>
+                <div style="color: #8E9B90; font-size: 0.78rem; margin-top: 0.4rem;">Prevented waste value</div>
             </div>
         """, unsafe_allow_html=True)
 
@@ -230,7 +261,7 @@ else:
             <div class="stat-card">
                 <div class="stat-lbl">🍏 Food Saved</div>
                 <div class="stat-val">{saved_food:,.1f} <span style="font-size: 1.1rem;">kg</span></div>
-                <div style="color: #6C7A70; font-size: 0.8rem; margin-top: 0.4rem;">Diverted from landfills</div>
+                <div style="color: #8E9B90; font-size: 0.78rem; margin-top: 0.4rem;">Diverted from landfills</div>
             </div>
         """, unsafe_allow_html=True)
 
@@ -239,7 +270,7 @@ else:
             <div class="stat-card">
                 <div class="stat-lbl">☁️ CO₂ Offset</div>
                 <div class="stat-val">{saved_co2:,.1f} <span style="font-size: 1.1rem;">kg</span></div>
-                <div style="color: #6C7A70; font-size: 0.8rem; margin-top: 0.4rem;">Reduced emissions</div>
+                <div style="color: #8E9B90; font-size: 0.78rem; margin-top: 0.4rem;">Reduced emissions</div>
             </div>
         """, unsafe_allow_html=True)
 
@@ -248,7 +279,7 @@ else:
             <div class="stat-card">
                 <div class="stat-lbl">🌳 Tree Offset Eq.</div>
                 <div class="stat-val">{trees_equivalent} <span style="font-size: 1.1rem;">trees</span></div>
-                <div style="color: #6C7A70; font-size: 0.8rem; margin-top: 0.4rem;">Annual absorption rate</div>
+                <div style="color: #8E9B90; font-size: 0.78rem; margin-top: 0.4rem;">Annual absorption rate</div>
             </div>
         """, unsafe_allow_html=True)
 
@@ -283,7 +314,7 @@ else:
         fig_pie.update_layout(
             paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="rgba(0,0,0,0)",
-            font=dict(color="#E0E0E0", family="Sans-Serif"),
+            font=dict(color="#E0E0E0", family="Plus Jakarta Sans"),
             showlegend=False,
             margin=dict(t=20, b=20, l=20, r=20),
             annotations=[dict(
@@ -311,7 +342,7 @@ else:
                 ),
                 text=counts_list,
                 textposition='auto',
-                textfont=dict(color='#000000', size=14, family='sans-serif'),
+                textfont=dict(color='#000000', size=14, family='Plus Jakarta Sans'),
                 hovertemplate="<b>%{x}</b>: %{y} items<extra></extra>"
             )
         ])
@@ -319,7 +350,7 @@ else:
         fig_bar.update_layout(
             paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="rgba(0,0,0,0)",
-            font=dict(color="#E0E0E0", family="Sans-Serif"),
+            font=dict(color="#E0E0E0", family="Plus Jakarta Sans"),
             xaxis=dict(showgrid=False, zeroline=False),
             yaxis=dict(showgrid=True, gridcolor="rgba(255,255,255,0.05)", zeroline=False),
             margin=dict(t=20, b=20, l=20, r=20),
@@ -354,7 +385,7 @@ else:
         fig_gauge.update_layout(
             paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="rgba(0,0,0,0)",
-            font=dict(color="#E0E0E0"),
+            font=dict(color="#E0E0E0", family="Plus Jakarta Sans"),
             height=260,
             margin=dict(t=20, b=10, l=30, r=30)
         )
@@ -368,7 +399,7 @@ else:
                 risk_df,
                 column_config={
                     "Item": st.column_config.TextColumn("Expiring Product", width="medium"),
-                    "Days": st.column_config.NumberColumn("Days Remaining", format="%d days"),
+                    "Days Left": st.column_config.TextColumn("Urgency", width="small"),
                     "Category": st.column_config.TextColumn("Category", width="small")
                 },
                 use_container_width=True,
@@ -377,9 +408,9 @@ else:
         else:
             st.markdown("""
                 <div class="risk-card" style="border-color: rgba(0,255,135,0.3);">
-                    <div class="risk-title" style="color: #00FF87;">✅ No Immediate Expiry Risk</div>
+                    <div style="color: #00FF87; font-weight: 800; font-size: 1rem; margin-bottom: 0.4rem;">✅ No Immediate Expiry Risk</div>
                     <div style="color: #A8E6CF; font-size: 0.9rem;">
-                        All inventory items have 4+ days of freshness remaining. No intervention required!
+                        All inventory items have 4+ days of freshness remaining. No urgent intervention required!
                     </div>
                 </div>
             """, unsafe_allow_html=True)
