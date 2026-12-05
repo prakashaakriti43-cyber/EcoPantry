@@ -30,7 +30,7 @@ st.set_page_config(
 apply_custom_sidebar_style()
 
 # ---------------------------------------------------------
-# Custom Styling (CSS) - Next-Gen Glassmorphism & Neon Accents
+# Custom Styling (Unified Theme for Tables, Inputs & Widgets)
 # ---------------------------------------------------------
 st.markdown("""
     <style>
@@ -60,8 +60,6 @@ st.markdown("""
         margin-bottom: 2rem;
         backdrop-filter: blur(16px);
         box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.06);
-        position: relative;
-        overflow: hidden;
     }
 
     .page-title {
@@ -71,7 +69,7 @@ st.markdown("""
         font-weight: 800;
         font-size: 2.8rem;
         letter-spacing: -1.2px;
-        margin-bottom: 0.4rem;
+        margin-bottom: 0.4px;
         filter: drop-shadow(0 0 25px rgba(0, 255, 135, 0.3));
     }
 
@@ -90,7 +88,6 @@ st.markdown("""
         padding: 1.5rem 1.6rem;
         backdrop-filter: blur(14px);
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-        transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         position: relative;
         overflow: hidden;
     }
@@ -104,12 +101,6 @@ st.markdown("""
         height: 3px;
         background: linear-gradient(90deg, transparent, #00FF87, transparent);
         opacity: 0.8;
-    }
-
-    .stat-card:hover {
-        border-color: rgba(0, 255, 135, 0.45);
-        transform: translateY(-4px);
-        box-shadow: 0 14px 35px rgba(0, 255, 135, 0.15);
     }
 
     .stat-label {
@@ -128,7 +119,7 @@ st.markdown("""
         text-shadow: 0 0 15px rgba(0, 255, 135, 0.35);
     }
 
-    /* Form Design Integration */
+    /* Forms and Containers */
     div[data-testid="stForm"] {
         background: linear-gradient(145deg, rgba(18, 26, 22, 0.85) 0%, rgba(12, 18, 15, 0.95) 100%) !important;
         border: 1px solid rgba(0, 255, 135, 0.22) !important;
@@ -138,7 +129,7 @@ st.markdown("""
         backdrop-filter: blur(16px) !important;
     }
 
-    .form-header-text {
+    .section-header {
         color: #00FF87;
         font-size: 1.4rem;
         font-weight: 700;
@@ -147,13 +138,12 @@ st.markdown("""
         text-shadow: 0 0 10px rgba(0, 255, 135, 0.25);
     }
 
-    /* Global Input Overrides */
+    /* Global Input Overrides (Inputs, Selectboxes, Textboxes) */
     .stTextInput input, .stSelectbox > div > div, .stNumberInput input, .stDateInput input {
         background-color: #0A0F0D !important;
         border: 1px solid rgba(255, 255, 255, 0.1) !important;
         border-radius: 14px !important;
         color: #F1F5F9 !important;
-        transition: all 0.25s ease !important;
     }
 
     .stTextInput input:focus, .stSelectbox > div > div:focus, .stNumberInput input:focus, .stDateInput input:focus {
@@ -161,22 +151,54 @@ st.markdown("""
         box-shadow: 0 0 0 3px rgba(0, 255, 135, 0.2) !important;
     }
 
-    /* Submit Button */
-    div[data-testid="stForm"] button[kind="primary"] {
+    /* Unified Primary & Secondary Buttons */
+    div.stButton > button, div[data-testid="stForm"] button[kind="primary"] {
         background: linear-gradient(135deg, #00FF87 0%, #1B5E20 100%) !important;
         color: #060A08 !important;
         border: none !important;
         border-radius: 14px !important;
         font-weight: 800 !important;
-        font-size: 1.05rem !important;
-        padding: 0.85rem 2rem !important;
+        font-size: 1rem !important;
+        padding: 0.75rem 1.5rem !important;
         transition: all 0.3s ease !important;
-        box-shadow: 0 6px 25px rgba(0, 255, 135, 0.35) !important;
+        box-shadow: 0 6px 20px rgba(0, 255, 135, 0.3) !important;
+        width: 100%;
     }
 
-    div[data-testid="stForm"] button[kind="primary"]:hover {
+    div.stButton > button:hover, div[data-testid="stForm"] button[kind="primary"]:hover {
         transform: translateY(-2px);
-        box-shadow: 0 8px 30px rgba(0, 255, 135, 0.55) !important;
+        box-shadow: 0 8px 25px rgba(0, 255, 135, 0.5) !important;
+    }
+
+    /* Danger / Reset Button Styling override */
+    button[kind="secondary"] {
+        background: linear-gradient(135deg, rgba(255, 75, 75, 0.15) 0%, rgba(100, 20, 20, 0.5) 100%) !important;
+        color: #FF8A8A !important;
+        border: 1px solid rgba(255, 75, 75, 0.3) !important;
+    }
+
+    button[kind="secondary"]:hover {
+        background: linear-gradient(135deg, rgba(255, 75, 75, 0.3) 0%, rgba(150, 20, 20, 0.8) 100%) !important;
+        color: #FFFFFF !important;
+        border-color: #FF5252 !important;
+    }
+
+    /* Dataframe Table Theming */
+    div[data-testid="stDataFrame"] {
+        background: rgba(16, 23, 19, 0.6);
+        border: 1px solid rgba(0, 255, 135, 0.15);
+        border-radius: 16px;
+        padding: 0.5rem;
+        backdrop-filter: blur(10px);
+    }
+
+    /* Expander Theming */
+    .streamlit-expanderHeader {
+        background: rgba(18, 26, 22, 0.7) !important;
+        border: 1px solid rgba(0, 255, 135, 0.2) !important;
+        border-radius: 14px !important;
+        color: #E8F0EA !important;
+        font-weight: 600 !important;
     }
 
     /* Tip Cards */
@@ -187,12 +209,6 @@ st.markdown("""
         padding: 1.5rem;
         height: 100%;
         backdrop-filter: blur(10px);
-        transition: all 0.3s ease;
-    }
-    
-    .tip-card:hover {
-        border-color: rgba(0, 255, 135, 0.4);
-        transform: translateY(-3px);
     }
 
     hr {
@@ -250,7 +266,7 @@ with col3:
     st.markdown(f"""
         <div class="stat-card">
             <div class="stat-label">Today's Date</div>
-            <div class="stat-value" style="font-size: 1.6rem; margin-top: 0.6rem; color: #E8F5E9;">{today_str}</div>
+            <div class="stat-value" style="font-size: 1.5rem; margin-top: 0.6rem; color: #E8F5E9;">{today_str}</div>
         </div>
     """, unsafe_allow_html=True)
 
@@ -261,7 +277,7 @@ st.write("")
 # Form Section
 # ---------------------------------------------------------
 with st.form("add_item_form", clear_on_submit=True):
-    st.markdown('<div class="form-header-text">✨ Log New Inventory Item</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-header">✨ Log New Inventory Item</div>', unsafe_allow_html=True)
     st.caption("Add fresh groceries or packaged provisions directly into your smart ledger system.")
     st.write("")
     
@@ -292,7 +308,7 @@ with st.form("add_item_form", clear_on_submit=True):
         expiry = st.date_input("Expiry Date", value=date.today() + timedelta(days=7))
 
     st.write("")
-    submitted = st.form_submit_button("➕ Save Item to Inventory", use_container_width=True)
+    submitted = st.form_submit_button("➕ Save Item to Inventory", type="primary")
 
 # ---------------------------------------------------------
 # Form Submission Processing
@@ -323,7 +339,9 @@ st.divider()
 # ---------------------------------------------------------
 # Inventory List Section
 # ---------------------------------------------------------
-st.markdown("### 📋 Current Pantry Stock Ledger")
+st.markdown('<div class="section-header">📋 Current Pantry Stock Ledger</div>', unsafe_allow_html=True)
+st.caption("Active overview of your food items and remaining shelf life.")
+st.write("")
 
 if not existing_df.empty:
     display_df = existing_df.copy()
@@ -368,7 +386,9 @@ st.divider()
 # ---------------------------------------------------------
 # Notifications Section
 # ---------------------------------------------------------
-st.markdown("### 🔔 Automated Notifications & Alerts")
+st.markdown('<div class="section-header">🔔 Automated Notifications & Alerts</div>', unsafe_allow_html=True)
+st.caption("Dispatch automated reminder notifications directly to your email for items nearing expiration.")
+st.write("")
 
 notif_col1, notif_col2 = st.columns([3, 1], vertical_alignment="bottom")
 
@@ -376,7 +396,7 @@ with notif_col1:
     user_email = st.text_input("Recipient Email", placeholder="your.email@example.com")
 
 with notif_col2:
-    send_notif = st.button("📧 Send Reminders", use_container_width=True)
+    send_notif = st.button("📧 Send Reminders")
 
 if send_notif:
     if not user_email:
@@ -389,7 +409,7 @@ if send_notif:
                 "expiry_date": str(row["Expiry Date"])
             })
 
-        success, message = check_and_send_notifications(
+        success, message = check_and_sent_notifications(
             pantry_items=pantry_items,
             user_email=user_email
         )
@@ -404,7 +424,8 @@ st.divider()
 # ---------------------------------------------------------
 # Preservation & Storage Tips Section
 # ---------------------------------------------------------
-st.markdown("### 💡 Expert Preservation & Storage Tips")
+st.markdown('<div class="section-header">💡 Expert Preservation & Storage Tips</div>', unsafe_allow_html=True)
+st.write("")
 
 with st.expander("📌 Learn professional techniques to make your groceries last longer", expanded=False):
     t1, t2, t3 = st.columns(3)
@@ -573,7 +594,7 @@ render_floating_bot()
 # Reset Data Section (Danger Zone)
 # ---------------------------------------------------------
 st.divider()
-st.markdown("### ⚙️ System Reset")
+st.markdown('<div class="section-header">⚙️ System Reset</div>', unsafe_allow_html=True)
 
 with st.expander("🗑️ Reset Pantry Data", expanded=False):
     st.warning("⚠️ **Warning**: This action will clear all saved pantry items and cannot be undone.")
