@@ -1,18 +1,86 @@
 import os
+import base64
+import random
+from datetime import date, datetime
+import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as components
+
+# --- Helper Functions ---
+def get_image_base64(path):
+    try:
+        with open(path, "rb") as image_file:
+            return base64.b64encode(image_file.read()).decode()
+    except Exception:
+        return None
+
+logo_b64 = get_image_base64("assets/logo.png")
 
 # --- Page Config ---
 st.set_page_config(
-    page_title="EcoPantry - About",
-    page_icon="ℹ️",
+    page_title="EcoPantry - Home",
+    page_icon="🥗",
     layout="wide"
 )
 
-# --- Matching Global Glassmorphic Styling ---
+# --- Data Processing for Dynamic Metrics ---
+pantry_path = "data/pantry.csv"
+leftovers_path = "data/leftovers.csv"
+
+pantry_df = pd.read_csv(pantry_path) if os.path.exists(pantry_path) else pd.DataFrame(columns=["Product", "Category", "Expiry Date", "Quantity"])
+leftovers_df = pd.read_csv(leftovers_path) if os.path.exists(leftovers_path) else pd.DataFrame(columns=["Item", "Days Stored"])
+
+today = date.today()
+
+total_pantry = len(pantry_df)
+total_leftovers = len(leftovers_df)
+
+expiring_soon_count = 0
+expired_count = 0
+fresh_count = 0
+alerts = []
+rec_message = "Your inventory looks good! Keep tracking items to minimize household food waste."
+
+statuses = []
+
+if not pantry_df.empty and "Expiry Date" in pantry_df.columns:
+    for idx, row in pantry_df.iterrows():
+        try:
+            exp_date = datetime.strptime(str(row["Expiry Date"]).strip(), "%Y-%m-%d").date()
+            diff = (exp_date - today).days
+
+            if diff < 0:
+                expired_count += 1
+                statuses.append("Expired")
+                alerts.append(f"❌ <strong>{row['Product']}</strong> expired {abs(diff)} day(s) ago!")
+            elif diff <= 2:
+                expiring_soon_count += 1
+                statuses.append("Expiring Soon")
+                msg = f"⏱️ <strong>{row['Product']}</strong> expires today!" if diff == 0 else f"⚠️ <strong>{row['Product']}</strong> expires in {diff} day(s)!"
+                alerts.append(msg)
+                rec_message = f"💡 <strong>{row['Product']}</strong> is expiring soon! Consider cooking a recipe using it today."
+            else:
+                fresh_count += 1
+                statuses.append("Fresh")
+        except Exception:
+            statuses.append("Unknown")
+    pantry_df["Status"] = statuses
+
+# Eco Score & SVG Ring Calculation
+overdue_leftovers = len(leftovers_df[leftovers_df["Days Stored"] > 3]) if not leftovers_df.empty and "Days Stored" in leftovers_df.columns else 0
+raw_score = 100 - (expired_count * 5) - (overdue_leftovers * 2) + (fresh_count * 1)
+eco_score = max(0, min(100, raw_score))
+
+circumference = 175.9
+stroke_offset = circumference - (eco_score / 100) * circumference
+
+# --- Next-Gen Clean Glassmorphic UI Styling ---
 st.markdown("""
     <style>
-    hr { display: none !important; }
-    
+    hr {
+        display: none !important;
+    }
+
     .stApp {
         background: radial-gradient(circle at 50% 0%, rgba(0, 255, 135, 0.08) 0%, rgba(11, 15, 13, 1) 48%), #0B0F0D;
     }
@@ -20,224 +88,368 @@ st.markdown("""
     .block-container {
         padding-top: 2rem !important;
         padding-bottom: 4rem !important;
-        max-width: 1000px;
+        max-width: 1100px;
     }
 
-    /* Sidebar Customization */
+    @keyframes fadeSlideUp {
+        0% { opacity: 0; transform: translateY(18px); }
+        100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulseGlow {
+        0%, 100% { box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6), 0 0 25px rgba(0, 255, 135, 0.25); }
+        50% { box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7), 0 0 42px rgba(0, 255, 135, 0.45); }
+    }
+
+    .fade-in-1 { animation: fadeSlideUp 0.6s ease-out forwards; }
+    .fade-in-2 { animation: fadeSlideUp 0.8s ease-out forwards; }
+    .fade-in-3 { animation: fadeSlideUp 1.0s ease-out forwards; }
+
     section[data-testid="stSidebar"] {
         background-color: #101412 !important;
         border-right: 1px solid rgba(0, 255, 135, 0.12);
     }
 
-    /* Hero Typography */
     .hero-title {
-        font-size: 2.8rem !important;
-        font-weight: 800;
-        background: linear-gradient(135deg, #E8F5E9 0%, #00FF87 100%);
+        text-align: center;
+        font-size: 3.7rem !important;
+        font-weight: 900;
+        background: linear-gradient(135deg, #E8F5E9 0%, #00FF87 50%, #1B5E20 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
-        margin-bottom: 0.4rem;
+        letter-spacing: -1.2px;
+        margin-bottom: 0.3rem;
+        filter: drop-shadow(0 0 28px rgba(0, 255, 135, 0.35));
     }
     
     .hero-subtitle {
+        text-align: center;
+        font-size: 1.15rem !important;
+        font-weight: 400;
         color: #9AA89D !important;
-        font-size: 1.1rem;
-        margin-bottom: 2.5rem;
+        margin-bottom: 1.8rem;
+        letter-spacing: 0.3px;
     }
 
-    /* About Cards */
-    .about-card {
-        background: linear-gradient(145deg, rgba(22, 29, 25, 0.8) 0%, rgba(15, 20, 17, 0.9) 100%);
+    .logo-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0.5rem 0 2.4rem 0;
+    }
+
+    .logo-wrapper {
+        padding: 8px;
+        border-radius: 28px;
+        background: linear-gradient(135deg, rgba(0, 255, 135, 0.35), rgba(0, 255, 135, 0.05));
+        animation: pulseGlow 4s infinite ease-in-out;
+        transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .logo-wrapper:hover {
+        transform: scale(1.05) rotate(1deg);
+    }
+
+    .logo-wrapper img {
+        max-width: 190px;
+        width: 100%;
+        border-radius: 20px;
+        display: block;
+    }
+
+    .stats-banner {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.2rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: linear-gradient(180deg, rgba(24, 32, 28, 0.85) 0%, rgba(16, 21, 18, 0.9) 100%);
         border: 1px solid rgba(0, 255, 135, 0.16);
         border-radius: 20px;
-        padding: 2rem;
-        margin-bottom: 1.5rem;
-        backdrop-filter: blur(14px);
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        padding: 1.3rem 1rem;
+        text-align: center;
+        backdrop-filter: blur(16px);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
     }
 
-    .about-card h3 {
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background: linear-gradient(90deg, transparent, #00FF87, transparent);
+        opacity: 0.8;
+    }
+
+    .stat-number {
+        font-size: 2.3rem;
+        font-weight: 800;
         color: #00FF87;
-        margin-top: 0;
+        text-shadow: 0 0 15px rgba(0, 255, 135, 0.35);
+        line-height: 1.1;
+    }
+
+    .stat-label {
+        font-size: 0.8rem;
+        color: #8E9B90;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.9px;
+        margin-top: 0.45rem;
+    }
+
+    .alert-box {
+        background: linear-gradient(135deg, rgba(255, 75, 75, 0.1) 0%, rgba(25, 15, 15, 0.8) 100%);
+        border: 1px solid rgba(255, 75, 75, 0.35);
+        border-left: 5px solid #FF5252;
+        border-radius: 16px;
+        padding: 1.2rem 1.5rem;
+        margin-bottom: 1.8rem;
+        backdrop-filter: blur(12px);
+    }
+    
+    .alert-item {
+        color: #FF9E9E;
+        font-size: 0.95rem;
+        margin-bottom: 0.4rem;
+    }
+
+    .rec-box {
+        background: linear-gradient(135deg, rgba(0, 255, 135, 0.08) 0%, rgba(18, 25, 21, 0.85) 100%);
+        border: 1px solid rgba(0, 255, 135, 0.25);
+        border-left: 5px solid #00FF87;
+        border-radius: 16px;
+        padding: 1.3rem 1.6rem;
+        margin-bottom: 2.2rem;
+        backdrop-filter: blur(12px);
+    }
+
+    .section-title {
+        color: #E8F0EA;
         font-size: 1.35rem;
         font-weight: 700;
+        margin-top: 1.2rem;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
     }
 
-    .about-card p {
-        color: #B0BEC5;
-        line-height: 1.6;
-        font-size: 0.98rem;
-        margin-bottom: 0;
-    }
-
-    /* Custom Back Button */
     div.stButton > button {
         background: rgba(20, 26, 23, 0.85) !important;
         border: 1px solid rgba(0, 255, 135, 0.25) !important;
         color: #00FF87 !important;
         border-radius: 14px !important;
         font-weight: 700 !important;
+        font-size: 0.84rem !important;
+        height: 3.4rem !important;
         transition: all 0.3s ease !important;
-        height: 3.2rem;
+        width: 100%;
         backdrop-filter: blur(10px);
     }
 
     div.stButton > button:hover {
-        background: linear-gradient(135deg, #00FF87 0%, #1B5E20) !important;
+        background: linear-gradient(135deg, #00FF87 0%, #1B5E20 100%) !important;
         color: #060A08 !important;
         border-color: #00FF87 !important;
-        box-shadow: 0 0 20px rgba(0, 255, 135, 0.4) !important;
-        transform: translateY(-2px);
-    }
-    </style>
-""", unsafe_allow_html=True)
-
-# --- Back to Home Button ---
-if st.button("← Back to Home Dashboard"):
-    st.switch_page("app.py")
-
-# --- Header Section ---
-st.markdown("<h1 class='hero-title'>ℹ️ About EcoPantry</h1>", unsafe_allow_html=True)
-st.markdown("<p class='hero-subtitle'>Empowering sustainable kitchens and eliminating household food waste through artificial intelligence.</p>", unsafe_allow_html=True)
-
-# --- Content Cards ---
-st.markdown("""
-<div class="about-card">
-    <h3>🌍 Our Mission</h3>
-    <p>Household food waste is a massive contributor to global carbon emissions and economic loss. EcoPantry was built to solve this at the root by giving households intelligent, real-time visibility over their pantry inventory, automated expiration alerts, and AI-driven recipe generation that turns soon-to-expire ingredients into delicious meals.</p>
-</div>
-
-<div class="about-card">
-    <h3>✨ Core Features</h3>
-    <p>• <strong>Smart Expiry Tracker:</strong> Automatically flags items approaching their expiration date.<br>
-    • <strong>Leftover Auto-Manager:</strong> Keeps track of cooked food safety limits.<br>
-    • <strong>AI Copilot & Recipes:</strong> Instantly suggests custom dishes based on what you already have.<br>
-    • <strong>Eco Score Tracking:</strong> Gamifies your sustainability journey with real-time impact metrics.</p>
-</div>
-
-<div class="about-card">
-    <h3>🛠️ Built With</h3>
-    <p>EcoPantry is engineered using <strong>Python</strong>, <strong>Streamlit</strong>, <strong>Pandas</strong>, <strong>Plotly</strong>, and advanced AI integration to deliver a lightning-fast, glassmorphic user experience.</p>
-</div>
-""", unsafe_allow_html=True)import os
-import streamlit as st
-
-# --- Page Config ---
-st.set_page_config(
-    page_title="EcoPantry - About",
-    page_icon="ℹ️",
-    layout="wide"
-)
-
-# --- Matching Global Glassmorphic Styling ---
-st.markdown("""
-    <style>
-    hr { display: none !important; }
-    
-    .stApp {
-        background: radial-gradient(circle at 50% 0%, rgba(0, 255, 135, 0.08) 0%, rgba(11, 15, 13, 1) 48%), #0B0F0D;
+        box-shadow: 0 0 25px rgba(0, 255, 135, 0.5) !important;
+        transform: translateY(-3px);
     }
 
-    .block-container {
-        padding-top: 2rem !important;
-        padding-bottom: 4rem !important;
-        max-width: 1000px;
-    }
-
-    /* Sidebar Customization */
-    section[data-testid="stSidebar"] {
-        background-color: #101412 !important;
-        border-right: 1px solid rgba(0, 255, 135, 0.12);
-    }
-
-    /* Hero Typography */
-    .hero-title {
-        font-size: 2.8rem !important;
-        font-weight: 800;
-        background: linear-gradient(135deg, #E8F5E9 0%, #00FF87 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        margin-bottom: 0.4rem;
-    }
-    
-    .hero-subtitle {
-        color: #9AA89D !important;
-        font-size: 1.1rem;
+    .grid-container {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.3rem;
+        margin-top: 1rem;
         margin-bottom: 2.5rem;
     }
 
-    /* About Cards */
-    .about-card {
+    .feature-card {
         background: linear-gradient(145deg, rgba(22, 29, 25, 0.8) 0%, rgba(15, 20, 17, 0.9) 100%);
         border: 1px solid rgba(0, 255, 135, 0.16);
         border-radius: 20px;
-        padding: 2rem;
-        margin-bottom: 1.5rem;
+        padding: 1.7rem;
         backdrop-filter: blur(14px);
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
     }
 
-    .about-card h3 {
-        color: #00FF87;
-        margin-top: 0;
-        font-size: 1.35rem;
-        font-weight: 700;
-    }
-
-    .about-card p {
-        color: #B0BEC5;
-        line-height: 1.6;
-        font-size: 0.98rem;
-        margin-bottom: 0;
-    }
-
-    /* Custom Back Button */
-    div.stButton > button {
-        background: rgba(20, 26, 23, 0.85) !important;
-        border: 1px solid rgba(0, 255, 135, 0.25) !important;
-        color: #00FF87 !important;
-        border-radius: 14px !important;
-        font-weight: 700 !important;
-        transition: all 0.3s ease !important;
-        height: 3.2rem;
-        backdrop-filter: blur(10px);
-    }
-
-    div.stButton > button:hover {
-        background: linear-gradient(135deg, #00FF87 0%, #1B5E20) !important;
-        color: #060A08 !important;
-        border-color: #00FF87 !important;
-        box-shadow: 0 0 20px rgba(0, 255, 135, 0.4) !important;
-        transform: translateY(-2px);
-    }
+    .feature-icon { font-size: 2.2rem; margin-bottom: 0.8rem; }
+    .feature-title { color: #00FF87; font-size: 1.15rem; font-weight: 700; margin-bottom: 0.45rem; }
+    .feature-desc { color: #B0BEC5; font-size: 0.92rem; line-height: 1.6; }
     </style>
 """, unsafe_allow_html=True)
 
-# --- Back to Home Button ---
-if st.button("← Back to Home Dashboard"):
-    st.switch_page("app.py")
+# --- Hero Section ---
+st.markdown("<div class='fade-in-1'>", unsafe_allow_html=True)
+st.markdown("<h1 class='hero-title'>🌿 EcoPantry</h1>", unsafe_allow_html=True)
+st.markdown("<p class='hero-subtitle'>AI-Powered Smart Food Waste Management & Pantry Tracker</p>", unsafe_allow_html=True)
 
-# --- Header Section ---
-st.markdown("<h1 class='hero-title'>ℹ️ About EcoPantry</h1>", unsafe_allow_html=True)
-st.markdown("<p class='hero-subtitle'>Empowering sustainable kitchens and eliminating household food waste through artificial intelligence.</p>", unsafe_allow_html=True)
+if logo_b64:
+    st.markdown(
+        f"""
+        <div class="logo-container">
+            <div class="logo-wrapper">
+                <img src="data:image/png;base64,{logo_b64}" alt="EcoPantry Logo">
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+st.markdown("</div>", unsafe_allow_html=True)
 
-# --- Content Cards ---
-st.markdown("""
-<div class="about-card">
-    <h3>🌍 Our Mission</h3>
-    <p>Household food waste is a massive contributor to global carbon emissions and economic loss. EcoPantry was built to solve this at the root by giving households intelligent, real-time visibility over their pantry inventory, automated expiration alerts, and AI-driven recipe generation that turns soon-to-expire ingredients into delicious meals.</p>
-</div>
-
-<div class="about-card">
-    <h3>✨ Core Features</h3>
-    <p>• <strong>Smart Expiry Tracker:</strong> Automatically flags items approaching their expiration date.<br>
-    • <strong>Leftover Auto-Manager:</strong> Keeps track of cooked food safety limits.<br>
-    • <strong>AI Copilot & Recipes:</strong> Instantly suggests custom dishes based on what you already have.<br>
-    • <strong>Eco Score Tracking:</strong> Gamifies your sustainability journey with real-time impact metrics.</p>
-</div>
-
-<div class="about-card">
-    <h3>🛠️ Built With</h3>
-    <p>EcoPantry is engineered using <strong>Python</strong>, <strong>Streamlit</strong>, <strong>Pandas</strong>, <strong>Plotly</strong>, and advanced AI integration to deliver a lightning-fast, glassmorphic user experience.</p>
+# --- Dynamic Metrics Banner ---
+st.markdown(f"""
+<div class="stats-banner fade-in-2">
+    <div class="stat-card">
+        <div class="stat-number">{total_pantry}</div>
+        <div class="stat-label">Pantry Items</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number" style="color: #FFB74D;">{expiring_soon_count}</div>
+        <div class="stat-label">Expiring Soon</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number" style="color: #64B5F6;">{total_leftovers}</div>
+        <div class="stat-label">Leftovers</div>
+    </div>
+    <div class="stat-card">
+        <div style="position: relative; width: 68px; height: 68px; display: flex; align-items: center; justify-content: center;">
+            <svg width="68" height="68" style="transform: rotate(-90deg);">
+                <circle cx="34" cy="34" r="28" stroke="rgba(0, 255, 135, 0.15)" stroke-width="6" fill="transparent" />
+                <circle cx="34" cy="34" r="28" stroke="#00FF87" stroke-width="6" fill="transparent"
+                        stroke-dasharray="{circumference}" stroke-dashoffset="{stroke_offset}" stroke-linecap="round" />
+            </svg>
+            <span style="position: absolute; font-size: 1.05rem; font-weight: 800; color: #00FF87;">{eco_score}%</span>
+        </div>
+        <div class="stat-label" style="margin-top: 0.25rem;">Eco Score</div>
+    </div>
 </div>
 """, unsafe_allow_html=True)
+
+# --- Tip of the Day ---
+tips = [
+    "🍌 Store bananas away from other fruits to prevent them from ripening too fast.",
+    "🌿 Freeze fresh herbs in olive oil using ice cube trays for easy cooking portioning.",
+    "🥔 Keep potatoes away from onions; ethylene gas from onions causes potatoes to sprout.",
+    "🍞 Store bread in the freezer instead of the fridge to prevent it from going stale.",
+    "🥬 Wrap leafy greens in paper towels before refrigerating to absorb excess moisture."
+]
+st.info(f"💡 **Tip of the Day:** {random.choice(tips)}")
+
+# --- Smart Alerts ---
+if alerts:
+    st.markdown('<div class="alert-box"><h4 style="color:#FF6B6B; margin:0 0 8px 0; font-weight:700;">🔔 Today\'s Urgent Alerts</h4>' + "".join([f'<div class="alert-item">{a}</div>' for a in alerts]) + '</div>', unsafe_allow_html=True)
+
+# --- AI Recommendation Box ---
+st.markdown(f"""
+    <div class="rec-box fade-in-3">
+        <h4 style="color: #00FF87; margin:0 0 6px 0; font-weight: 700; font-size: 1.05rem;">🤖 AI Insights & Recommendations</h4>
+        <p style="color: #E0E0E0; margin:0; font-size: 0.95rem; line-height: 1.5;">{rec_message}</p>
+    </div>
+""", unsafe_allow_html=True)
+
+# --- Quick Navigation Buttons ---
+st.markdown("<div class='section-title'>⚡ Quick Dashboard Navigation</div>", unsafe_allow_html=True)
+
+b2, b3, b4, b5, b6, b7, b8, b9 = st.columns(8)
+
+def safe_navigate(possible_paths):
+    if isinstance(possible_paths, str):
+        possible_paths = [possible_paths]
+    for path in possible_paths:
+        try:
+            st.switch_page(path)
+            return
+        except Exception:
+            continue
+    st.error(f"Could not open page. Please check your `pages/` directory.")
+
+if b2.button("📋 Pantry", key="btn_pantry"): safe_navigate(["pages/2_Pantry.py", "pages/Pantry.py"])
+if b3.button("🍽️ Leftovers", key="btn_leftovers"): safe_navigate(["pages/3_Leftovers.py", "pages/Leftovers.py"])
+if b4.button("🤖 Assistant", key="btn_chatbot"): safe_navigate(["pages/4_Chatbot.py", "pages/Chatbot.py"])
+if b5.button("ℹ️ About", key="btn_about"): safe_navigate(["pages/5_About.py", "pages/About.py"])
+if b6.button("📊 Analytics", key="btn_analytics"): safe_navigate(["pages/analytics.py", "pages/Analytics.py"])
+if b7.button("📖 Recipes", key="btn_recipes"): safe_navigate(["pages/recipe.py", "pages/6_Recipe.py", "pages/Recipe.py"])
+if b8.button("📷 Scanner", key="btn_scanner"): safe_navigate(["pages/scanner.py", "pages/Scanner.py"])
+if b9.button("🍽️ Auditor", key="btn_waste_auditor"): safe_navigate(["pages/8_Waste_Auditor.py", "pages/Waste_Auditor.py"])
+
+st.write("")
+
+# --- Global Inventory Search & Status Filter ---
+search_col, filter_col = st.columns([2.2, 1])
+with search_col:
+    search_query = st.text_input("🔍 Quick Inventory Search...", placeholder="Type product or ingredient name...")
+with filter_col:
+    status_filter = st.selectbox("Filter by Freshness", ["All Items", "Fresh", "Expiring Soon", "Expired"])
+
+if search_query or status_filter != "All Items":
+    filtered_pantry = pantry_df.copy()
+    if not filtered_pantry.empty:
+        if search_query:
+            filtered_pantry = filtered_pantry[filtered_pantry["Product"].str.contains(search_query, case=False, na=False)]
+        if status_filter != "All Items" and "Status" in filtered_pantry.columns:
+            filtered_pantry = filtered_pantry[filtered_pantry["Status"] == status_filter]
+            
+    st.markdown("### 🔎 Matching Inventory")
+    if not filtered_pantry.empty:
+        st.dataframe(filtered_pantry, use_container_width=True, hide_index=True)
+    else:
+        st.caption("No matching items found in your active pantry.")
+    st.write("")
+
+# --- Feature Capabilities Grid ---
+st.markdown("<div class='section-title'>🚀 Core System Capabilities</div>", unsafe_allow_html=True)
+st.markdown("""
+<div class="grid-container">
+    <div class="feature-card">
+        <div class="feature-icon">📦</div>
+        <div class="feature-title">Smart Item Logger</div>
+        <div class="feature-desc">Instantly log packaged and fresh groceries with automated expiration date calculators and storage tags.</div>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">📋</div>
+        <div class="feature-title">Live Inventory Monitor</div>
+        <div class="feature-desc">Keep active track of shelf life with color-coded freshness badges, sorting filters, and expiry countdowns.</div>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">🍽️</div>
+        <div class="feature-title">Leftover Auto-Manager</div>
+        <div class="feature-desc">Smart tracking algorithms highlight safe refrigerator storage durations for cooked food to prevent waste.</div>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">🤖</div>
+        <div class="feature-title">EcoPantry AI Copilot</div>
+        <div class="feature-desc">Chat directly with our integrated AI assistant to craft custom recipes using ingredients expiring soon in your pantry.</div>
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
+# --- Floating Glowing Assistant Drawer Injection ---
+def render_floating_bot():
+    bot_code = """
+    <script>
+    (function() {
+        if (window.parent.document.getElementById('ecopantry-chat-widget')) return;
+
+        const container = window.parent.document.createElement('div');
+        container.id = 'ecopantry-chat-widget';
+        container.style.cssText = `
+            position: fixed; bottom: 25px; right: 25px; z-index: 999999;
+            display: flex; flex-direction: column; align-items: flex-end; gap: 12px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        `;
+
+        const modal = window.parent.document.createElement('div');
+        modal.id = 'ecopantry-chat-modal';
+        modal.style.cssText = `
+            display: none; width: 380px; height: 580px; background: #1A1F1C;
+            border: 1px solid rgba(0, 255, 135, 0.4); border-radius: 20
