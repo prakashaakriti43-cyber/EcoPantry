@@ -20,7 +20,7 @@ apply_custom_sidebar_style()
 # --- Define Navigation Pages ---
 # This explicitly renames your files in the sidebar and assigns clean icons!
 pg = st.navigation([
-    st.Page("pages/app.py", title="Home", icon="🌿", default=True)
+    st.Page("pages/app.py", title="Home", icon="🌿", default=True),
     st.Page("pages/2_Pantry.py", title="Pantry", icon="📋"),
     st.Page("pages/3_Leftovers.py", title="Leftovers", icon="🍽️"),
     st.Page("pages/4_Chatbot.py", title="Chatbot", icon="🤖"),
