@@ -19,7 +19,7 @@ apply_custom_sidebar_style()
 
 # --- Define Navigation Router ---
 pg = st.navigation([
-    st.Page("pages/1_Home.py", title="Home", icon="🌿", default=True),
+    st.Page("pages/0_Home.py", title="Home", icon="🌿", default=True),
     st.Page("pages/2_Pantry.py", title="Pantry", icon="📋"),
     st.Page("pages/3_Leftovers.py", title="Leftovers", icon="🍽️"),
     st.Page("pages/4_Chatbot.py", title="Chatbot", icon="🤖"),
