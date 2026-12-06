@@ -26,7 +26,7 @@ pg = st.navigation([
     st.Page("pages/5_Recipe.py", title="Recipe", icon="📖"),
     st.Page("pages/6_Analytics.py", title="Analytics", icon="📊"),
     st.Page("pages/7_Chatbot.py", title="Chatbot", icon="🤖"),
-    st.Page("pages/8_Waste_Auditor.py", title="Waste Auditor", icon="🍽️")
+    st.Page("pages/8_Waste_Auditor.py", title="Waste Auditor", icon="🍽️"),
     st.Page("pages/1_About.py", title="About", icon="ℹ️"),
 ])
 
