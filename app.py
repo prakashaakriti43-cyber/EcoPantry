@@ -5,15 +5,34 @@ from datetime import date, datetime
 import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
+from style import apply_custom_sidebar_style
 
 # --- Page Config (Declared Once) ---
 st.set_page_config(
     page_title="EcoPantry - Home",
-    page_icon="🥗",
+    page_icon="🌿",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
+apply_custom_sidebar_style()
+
+# --- Define Navigation Pages ---
+# This explicitly renames your files in the sidebar and assigns clean icons!
+pg = st.navigation([
+    st.Page("pages/1_Home.py", title="Home", icon="🌿", default=True),
+    st.Page("pages/2_Pantry.py", title="Pantry", icon="📋"),
+    st.Page("pages/3_Leftovers.py", title="Leftovers", icon="🍽️"),
+    st.Page("pages/4_Chatbot.py", title="Chatbot", icon="🤖"),
+    st.Page("pages/5_About.py", title="About", icon="ℹ️"),
+    st.Page("pages/analytics.py", title="Analytics", icon="📊"),
+    st.Page("pages/recipe.py", title="Recipe", icon="📖"),
+    st.Page("pages/scanner.py", title="Scanner", icon="📷"),
+    st.Page("pages/8_Waste_Auditor.py", title="Waste Auditor", icon="🍽️")
+])
+
+# --- Run Navigation Router ---
+pg.run()
 # --- Helper Functions ---
 def get_image_base64(path):
     try:
